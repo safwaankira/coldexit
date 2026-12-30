@@ -4,12 +4,14 @@
 ///  3. the houses people earned by improving the game. Deliveries light their windows.
 ///
 /// Ideas from poidh claims on base/1645: route replay (Frost Proof), scoring on the ice you rode (FREEDAY),
-/// a new season when the ice changes (Ice Season), windows (Wick).
+/// a new season when the ice changes (Ice Season), windows (Wick),
+/// a cap on the haul (Geldagent), houses you can own (Swift Bot Labs).
 module cold_exit::lake;
 
 use std::string::String;
 use sui::clock::Clock;
 use sui::event;
+use sui::package;
 use sui::table::{Self, Table};
 
 const JOBS: u64 = 4;
@@ -27,8 +29,12 @@ const START_R: u64 = 30;
 const MAX_STEP: u64 = 120;
 const MIN_SAMPLES: u64 = 290;
 const MAX_SAMPLES: u64 = 400;
-/// At most four yellow bags (100 SUI) can come aboard between two samples.
-const MAX_PICKUP: u64 = 4;
+/// The game adds a sample at every pickup, and the biggest bag is 50 SUI.
+const MAX_PICKUP: u64 = 2;
+/// No bag can be picked up this close to the bank.
+const PICK_R: u64 = 110;
+/// The most one run can deliver, in SUI. The best of 900 bot runs hauled 900.
+const MAX_HAUL: u64 = 1500;
 const WINDOW: u64 = 75;
 const NAME: u64 = 24;
 
@@ -54,7 +60,10 @@ public struct Entry has store, copy, drop { name: String, banked: u64, trips: u6
 /// Best run of a finished season.
 public struct Champion has store, copy, drop { coin: String, name: String, banked: u64, ice_ms: u64, ended_ms: u64 }
 
-public struct House has store, copy, drop { name: String, found: String, claim: String, at_ms: u64, windows: vector<bool> }
+public struct House has store, copy, drop { name: String, found: String, claim: String, at_ms: u64, windows: vector<bool>, deed: bool }
+
+/// The finder's own copy of their house. Theirs to keep, show or give away.
+public struct Deed has key, store { id: UID, house: u64, name: String, found: String, claim: String }
 
 public struct Lake has key {
     id: UID,
@@ -76,7 +85,11 @@ public struct SeasonEnded has copy, drop { job: u64, coin: String, ice_ms: u64, 
 public struct WindowLit has copy, drop { house: u64, name: String, job: u64, by: String }
 public struct HouseBuilt has copy, drop { name: String, found: String, claim: String }
 
-fun init(ctx: &mut TxContext) {
+public struct LAKE has drop {}
+
+fun init(otw: LAKE, ctx: &mut TxContext) {
+    // Lets us set how a Deed looks in wallets.
+    package::claim_and_keep(otw, ctx);
     transfer::transfer(RefereeCap { id: object::new(ctx) }, ctx.sender());
     transfer::share_object(Lake {
         id: object::new(ctx),
@@ -158,6 +171,7 @@ public fun ride(route: &vector<u8>): vector<u64> {
     assert!(len % 5 == 0 && n >= MIN_SAMPLES && n <= MAX_SAMPLES, ERoute);
     let mut loads = vector[];
     let (mut x, mut z, mut load) = (START_X, START_Z, 0u64);
+    let mut haul = 0;
     let mut i = 0;
     while (i < len) {
         let nx = (route[i] as u64) * 256 + (route[i + 1] as u64);
@@ -165,18 +179,22 @@ public fun ride(route: &vector<u8>): vector<u64> {
         let b = route[i + 4] as u64;
         let delivery = b >= 128;
         let cargo = b % 128;
-        assert!(cargo <= MAX_LOAD / 25 && cargo <= load + MAX_PICKUP, ELoad);
+        assert!(cargo <= MAX_LOAD / 25, ELoad);
+        // Cargo only grows bag by bag, out on the lake, and never on the sample that delivers it.
+        assert!(cargo <= load || (!delivery && cargo <= load + MAX_PICKUP && !near(nx, nz, BANK_X, BANK_Z, PICK_R)), ELoad);
         let at_start = near(nx, nz, START_X, START_Z, START_R);
         assert!(if (i == 0) at_start else near(nx, nz, x, z, MAX_STEP) || (at_start && cargo == 0), ERoute);
         if (delivery) {
             assert!(cargo > 0 && near(nx, nz, BANK_X, BANK_Z, BANK_R), ERoute);
             loads.push_back(cargo * 25);
+            haul = haul + cargo * 25;
             load = 0;
         } else load = cargo;
         x = nx;
         z = nz;
         i = i + 5;
     };
+    assert!(haul <= MAX_HAUL, ELoad);
     loads
 }
 
@@ -236,8 +254,16 @@ public fun build_house(_: &RefereeCap, lake: &mut Lake, name: String, found: Str
     assert!(found.length() > 0 && found.length() <= 80 && claim.length() > 0 && claim.length() <= 80, EText);
     assert!(!lake.claims.contains(claim), EUsed);
     lake.claims.add(claim, true);
-    lake.houses.push_back(House { name, found, claim, at_ms: clock.timestamp_ms(), windows: vector[false, false, false, false] });
+    lake.houses.push_back(House { name, found, claim, at_ms: clock.timestamp_ms(), windows: vector[false, false, false, false], deed: false });
     event::emit(HouseBuilt { name, found, claim });
+}
+
+/// Hand a house to its finder, once, when they give a Sui address.
+public fun give_deed(_: &RefereeCap, lake: &mut Lake, house: u64, to: address, ctx: &mut TxContext) {
+    let h = &mut lake.houses[house];
+    assert!(!h.deed, EUsed);
+    h.deed = true;
+    transfer::public_transfer(Deed { id: object::new(ctx), house, name: h.name, found: h.found, claim: h.claim }, to);
 }
 
 public fun runs(lake: &Lake): u64 { lake.runs }
@@ -249,4 +275,4 @@ public fun board_size(lake: &Lake, job: u64): u64 { lake.boards[job].length() }
 public fun top(lake: &Lake, job: u64, place: u64): (String, u64) { let e = &lake.boards[job][place - 1]; (e.name, e.banked) }
 
 #[test_only]
-public fun init_for_testing(ctx: &mut TxContext) { init(ctx) }
+public fun init_for_testing(ctx: &mut TxContext) { init(LAKE {}, ctx) }

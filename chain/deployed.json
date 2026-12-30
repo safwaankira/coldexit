@@ -1,9 +1,10 @@
 {
  "network": "testnet",
- "package": "0x10e1ad68363ad37c9b6106cf71efab01149d397dbc02f4289167f76c749a6ab8",
- "lake": "0x289f9e3ff4cf0a720880680880a89364a28cbfb4861868f9bd893c849102348a",
- "referee": "0x9993ebcbb95ab572e50fa618d7537667d9733e5d816849db1b19f0c82e574fdf",
- "upgrade": "0x54785aafa96b232513097d4e08f5f5015cad7977705c301eb25e654c050336e1",
- "publishTx": "5m6TcjjoPeYwm8n1XZRMwiJ8tTXA83xT34gpxGGFEsem",
- "curvesTx": "8k7Uyj1sd4G2HcHkzZ9oyzwZ9NxXvdRG96gont2kPdBJ"
+ "package": "0xb070ba8a68782cfc951e048acd1a2b62c7fee44d4f0e9efcb8a3e901e2b7d131",
+ "lake": "0x01254e4f5b428d5fbf27de71732463b5425634b7d4917fbeaff192bd6282a0d8",
+ "referee": "0x0d0c53977d093406751ff1e7e10e8fc3760610063de56fc170336bb9a34a622e",
+ "upgrade": "0x209e09510fc73e9d7be75a771ebc31631348cba117e05cb08c596f8d4e90bf52",
+ "publisher": "0x4955b931eadd716bc9cbed22304fdaa8cc5eb4bc7e058e82ca5836f4e9f0a20f",
+ "publishTx": "2gnn6AHazdA6L2BGRwL3LQ1BCYKoFACdrEbAm7QJNd7s",
+ "curvesTx": "wjzSUvWiX7fLcMZ8TXXXrohmT6d8ciZRogMeN2zuSU5"
 }

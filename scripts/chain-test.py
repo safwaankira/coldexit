@@ -13,7 +13,7 @@ try:
         l=lake();e=l['boards'][0][0] if l['boards'][0] else {};ck('the contract worked out the same score from the route',any(e['banked']==r['bank'] for e in l['boards'][0]),f"{r['bank']} from {r['trips']}")
         post=lambda u,d:g.evaluate("([u,d])=>fetch(u,{method:'POST',body:JSON.stringify(d)}).then(async r=>[r.status,(await r.json()).error||'accepted'])",[u,d]);enc=lambda v:base64.b64encode(bytes(v)).decode();tick=lambda:g.evaluate("fetch('/run',{method:'POST',body:JSON.stringify({job:0})}).then(r=>r.json())")['ticket']
         P=r['path'];tele=P[:];tele[500:502]=[0,0];full=P[:];i=next(j for j in range(4,len(P),5) if P[j]>=128);full[i]=128+16;ring=P[:];ring[i-4:i-2]=[(P[i-4]*256+P[i-3]+110)>>8,(P[i-4]*256+P[i-3]+110)&255]
-        for n,d,why in [('teleporting',tele,'jump'),('a fuller sled than the bags allow',full,'cargo'),('delivering outside the ring',ring,'route'),('half a run',P[:500],'samples')]:
+        for n,d,why in [('teleporting',tele,'jump'),('a fuller sled than the bags allow',full,'cargo'),('delivering outside the ring',ring,'route'),('sitting in the bank picking up bags',P[:5]+[16,14,13,122,130]*330,'cargo'),('half a run',P[:500],'samples')]:
             s=post('/run/end',{'ticket':tick(),'name':'Fuzzy Yeti 7','route':enc(d)});ck(n+' is refused',s[0]==400 and why in s[1],s[1])
         s=post('/run/end',{'ticket':'0'*32+'.a.0.1.abcdefghijklmnopqrstuv','name':'Fuzzy Yeti 7','route':enc(P)});ck('a made-up ticket is refused',s[1]=='bad ticket',s[1]);ck('no page errors',not errs,errs[:2]);b.close()
 finally: srv.kill()

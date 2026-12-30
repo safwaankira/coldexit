@@ -10,19 +10,20 @@ There are two ways to help. Pick either one. Neither needs a long report.
 Ideas for the contract and for using Sui better are very welcome. Everything is open to read:
 - Contract source: https://coldexit.fly.dev/lake.move
 - Live state as JSON: https://coldexit.fly.dev/lake
-- Package on testnet: 0x10e1ad68363ad37c9b6106cf71efab01149d397dbc02f4289167f76c749a6ab8
-- Shared Lake object: 0x289f9e3ff4cf0a720880680880a89364a28cbfb4861868f9bd893c849102348a
+- Package on testnet: 0xb070ba8a68782cfc951e048acd1a2b62c7fee44d4f0e9efcb8a3e901e2b7d131
+- Shared Lake object: 0x01254e4f5b428d5fbf27de71732463b5425634b7d4917fbeaff192bd6282a0d8
 
-What it does today (version 2, 30 December, built from the first claims):
+What it does today (version 3, 30 December, built from the first ten claims):
 - The browser sends the route it rode, four samples a second. `ride` checks the start, the speed, the pickups and every delivery, and works out the loads. `record_run` turns them into a score. The full route is in the `RunRecorded` event, so anyone can check a run.
 - A run is scored on the ice it was ridden on. New ice ends the season, clears the board and keeps the champion.
 - Deliveries of exactly 75 SUI light windows in the houses.
+- A finder can own their house. Put a Sui address in your claim and `give_deed` sends it to you as an object.
+- No bag can be picked up near the bank, and one run can haul 1,500 SUI at most.
 
 What we already know is weak, so please go further than naming it:
 - A cheater can still draw a believable route by hand. The contract doesn't know where the bags were.
 - One server key holds the RefereeCap.
 - Players have no onchain identity, only a made-up name.
-- A house is a line in a list. It isn't an object anyone owns.
 
 ## B. Play it
 In any browser you control, open https://coldexit.fly.dev/?lite
@@ -52,11 +53,12 @@ Useful state: `S.path` the route as sent to the contract, `S.x S.z S.a` position
 Runs in `?lite` mode don't go on the leaderboard. That is normal and not a bug.
 
 ## What to put in your claim
-Four short lines are enough:
+Four short lines are enough, plus an address if you like:
 ```
 Type: bug, confusing, or idea
 What: one or two sentences
 How to see it, or how you would build it: a few steps or lines of code
 Name for my house: 16 characters or fewer
+Sui address: optional, if you want to own your house on testnet
 ```
 Any picture is fine for an idea. For a bug, a screenshot or your console output helps.

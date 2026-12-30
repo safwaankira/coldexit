@@ -1,9 +1,0 @@
-{
- "network": "testnet",
- "package": "0x707d32c699505cb53d1bd5b6bef52386f03393998a1e3e52c1f649fc3df75d5d",
- "lake": "0x94aa52db61a03c0fcb4d0a291e1b7ce00f99b995dddb0e9f4c0af1ccf56d4ea3",
- "referee": "0xab30af1ea9ee4a7ea0bbf3293456ef650e110525bbef2a3fa00298a440b57d4e",
- "upgrade": "0xb1b454e22b28b684f50d55f3e4ed92ddd4774355f5df2e416c01e110e4af851e",
- "publishTx": "AFwW7UKYmA3CwTvAeL5ssv6daoXRauyd5nkJ2AudDbHi",
- "curvesTx": "6S4D7pqEhLY7jsHNsbZfLghwq927gD9n79NpXfun6iSJ"
-}

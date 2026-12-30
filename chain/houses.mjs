@@ -1,0 +1,5 @@
+// Puts up houses with the key that holds the referee cap. KEY_FILE=... node houses.mjs "name|what they found|claim" ...
+import{readFileSync}from'node:fs';import{SuiGrpcClient}from'@mysten/sui/grpc';import{Transaction}from'@mysten/sui/transactions';import{Ed25519Keypair}from'@mysten/sui/keypairs/ed25519';
+const D=JSON.parse(readFileSync('deployed.json','utf8')),k=Ed25519Keypair.fromSecretKey(readFileSync(process.env.KEY_FILE,'utf8').trim()),client=new SuiGrpcClient({network:'testnet',baseUrl:'https://fullnode.testnet.sui.io:443'}),tx=new Transaction();tx.setGasBudget(90000000n);
+for(const a of process.argv.slice(2)){const[n,f,c]=a.split('|');tx.moveCall({target:D.package+'::lake::build_house',arguments:[tx.object(D.referee),tx.object(D.lake),tx.pure.string(n),tx.pure.string(f),tx.pure.string(c),tx.object.clock()]})}
+const r=await client.signAndExecuteTransaction({transaction:tx,signer:k,include:{effects:true}});if(r.Transaction)await client.waitForTransaction({digest:r.Transaction.digest});console.log(r.Transaction?.digest||JSON.stringify(r.FailedTransaction.status));

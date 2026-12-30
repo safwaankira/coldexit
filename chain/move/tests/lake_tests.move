@@ -42,7 +42,8 @@ fun route(loads: vector<u64>): vector<u8> {
     put(&mut r, 4126, 3500, 0);
     loads.do!(|l| {
         let mut c = 0;
-        while (c < l / 25) { c = if (c + 4 < l / 25) c + 4 else l / 25; put(&mut r, 4110, 3420, c) };
+        // Out past the bank ring for the bags, 2 at a time, and back in to deliver.
+        while (c < l / 25) { c = if (c + 2 < l / 25) c + 2 else l / 25; put(&mut r, 4110, 3485, c) };
         put(&mut r, 4100, 3380, l / 25 + 128);
     });
     while (r.length() < 300 * 5) put(&mut r, 4100, 3380, 0);
@@ -143,8 +144,8 @@ fun no_teleporting() {
 fun no_delivery_outside_the_ring() {
     let mut r = vector[];
     put(&mut r, 4126, 3500, 0);
-    put(&mut r, 4126, 3510, 4);
-    put(&mut r, 4126, 3510, 4 + 128);
+    put(&mut r, 4126, 3510, 2);
+    put(&mut r, 4126, 3510, 2 + 128);
     while (r.length() < 300 * 5) put(&mut r, 4126, 3510, 0);
     lake::ride(&r);
 }
@@ -169,5 +170,39 @@ fun no_short_routes() {
 fun no_curve_pays_back_more_than_you_put_in() {
     let (s, cap, mut lake, clock) = start();
     cap.set_curve(&mut lake, 0, b"LOFI".to_string(), vector[0, 400], vector[0, 4001], &clock);
+    stop(s, cap, lake, clock)
+}
+
+#[test, expected_failure(abort_code = lake::ELoad)]
+fun no_bags_inside_the_bank() {
+    let mut r = vector[];
+    put(&mut r, 4126, 3500, 0);
+    while (r.length() < 300 * 5) put(&mut r, 4110, 3450, 2 + 128);
+    lake::ride(&r);
+}
+
+#[test, expected_failure(abort_code = lake::ELoad)]
+fun no_endless_haul() {
+    lake::ride(&route(vector[400, 400, 400, 400]));
+}
+
+#[test]
+fun a_house_can_be_owned_once() {
+    let (mut s, cap, mut lake, clock) = start();
+    cap.build_house(&mut lake, b"A".to_string(), b"x".to_string(), b"base/1#2".to_string(), &clock);
+    cap.give_deed(&mut lake, 0, @0xB, s.ctx());
+    s.next_tx(@0xB);
+    let d = s.take_from_sender<lake::Deed>();
+    s.return_to_sender(d);
+    s.next_tx(REF);
+    stop(s, cap, lake, clock)
+}
+
+#[test, expected_failure(abort_code = lake::EUsed)]
+fun no_second_deed() {
+    let (mut s, cap, mut lake, clock) = start();
+    cap.build_house(&mut lake, b"A".to_string(), b"x".to_string(), b"base/1#2".to_string(), &clock);
+    cap.give_deed(&mut lake, 0, @0xB, s.ctx());
+    cap.give_deed(&mut lake, 0, @0xB, s.ctx());
     stop(s, cap, lake, clock)
 }
