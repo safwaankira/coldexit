@@ -54,11 +54,12 @@ with sync_playwright() as p:
         g.evaluate("()=>{const S=thinIce.S;S.vx=S.vz=S.vf=0}");press('#hop');ck(d,'Lofi gets off',S('foot'));run(2);g.wait_for_timeout(1200);press('#hop');ck(d,'and back on',not S('foot'))
         g.evaluate("thinIce.S.t=.01");run(3);g.keyboard.press('Space');ck(d,'Space at the bell does not skip the results',S('mode')=='shore');g.wait_for_timeout(700);ck(d,'job ends with the next step offered','Next job' in g.inner_text('#panel'),g.inner_text('#go'));shot(f'{OUT}/{d}-3-end.png')
         rr=g.evaluate("()=>{const b=[...document.querySelectorAll('#panel button')].map(e=>e.getBoundingClientRect());return b.every(r=>r.top>=0&&r.bottom<=innerHeight)||document.getElementById('panel').scrollHeight>document.getElementById('panel').clientHeight}");ck(d,'end panel buttons reachable',rr)
+        ck(d,'end screen shows goal bar and a rematch',g.evaluate("!!document.querySelector('.close i')&&!!document.getElementById('again')"))
         press('[data-r="3"]');ck(d,'fun rating accepts a tap','Thanks' in g.inner_text('#panel'))
-        press('#go');ck(d,'next job starts',S('mode')=='run' and S('k')==1);ck(d,'no page errors',not errs,errs[:3]);c.close()
+        press('#go');ck(d,'next job starts',S('mode')=='run' and S('k')==1);g.evaluate("()=>{const G=thinIce,S=G.S;S.x=G.BX+30;S.z=G.BZ+10;S.load=75;S.bank=0;S.t=.01;G.step(1/60)}");shot(f'{OUT}/{d}-4-close.png');ck(d,'a near miss says how close, with one tap to go again','m from the bank' in g.inner_text('#panel') and 'Go again' in g.inner_text('#go'),g.inner_text('#panel h2'));press('#go');ck(d,'go again restarts the same job',S('mode')=='run' and S('k')==1);ck(d,'no page errors',not errs,errs[:3]);c.close()
     b.close()
 if srv and not os.environ.get('BREAK'):
-    ev=[json.loads(l) for l in open('/tmp/ce-data/events.jsonl')];kinds={e['ev'] for e in ev};ck('server','plays and ratings are recorded',{'open','ready','start','end','feedback'}<=kinds,sorted(kinds));ck('server','no names or addresses stored',all(set(e)<={'t','ev','sid','dev','v','ms','fps','job','bank','low','stars','msg'} for e in ev))
+    ev=[json.loads(l) for l in open('/tmp/ce-data/events.jsonl')];kinds={e['ev'] for e in ev};ck('server','plays and ratings are recorded',{'open','ready','start','end','feedback'}<=kinds,sorted(kinds));ck('server','no names or addresses stored',all(set(e)<={'t','ev','sid','dev','v','ms','fps','job','bank','low','stars','msg','bags','sinks','jams','left'} for e in ev))
 if srv: srv.kill(); srv.wait()
 bad=[r for r in rows if not r[2]]
 try: rev=subprocess.run(['git','rev-parse','--short','HEAD'],capture_output=True,text=True).stdout.strip()

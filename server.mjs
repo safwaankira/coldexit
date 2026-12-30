@@ -12,7 +12,7 @@ createServer(async(q,r)=>{try{const u=new URL(q.url,'http://x');
   let b='';for await(const c of q){b+=c;if(b.length>900){r.statusCode=413;return r.end()}}
   const now=Date.now();if(now-win>6e4){win=now;seen=0}if(++seen>600){r.statusCode=429;return r.end()}
   let j;try{j=JSON.parse(b)}catch{r.statusCode=400;return r.end()}if(!j||!OK.has(j.ev)){r.statusCode=400;return r.end()}
-  const o={t:new Date(now).toISOString()};for(const k of['ev','sid','dev','v','msg'])if(typeof j[k]==='string')o[k]=j[k].replace(/[\u0000-\u001f]/g,' ').slice(0,k==='msg'?400:24);for(const k of['ms','fps','job','bank','low','stars'])if(Number.isFinite(j[k]))o[k]=Math.round(j[k]);
+  const o={t:new Date(now).toISOString()};for(const k of['ev','sid','dev','v','msg'])if(typeof j[k]==='string')o[k]=j[k].replace(/[\u0000-\u001f]/g,' ').slice(0,k==='msg'?400:24);for(const k of['ms','fps','job','bank','low','stars','bags','sinks','jams','left'])if(Number.isFinite(j[k]))o[k]=Math.round(j[k]);
   let n=0;try{n=statSync(LOG).size}catch{}if(n<MAX)appendFileSync(LOG,JSON.stringify(o)+'\n');r.statusCode=204;return r.end()}
  if(q.method!=='GET'&&q.method!=='HEAD'){r.statusCode=405;return r.end()}
  let p=normalize(decodeURIComponent(u.pathname));if(p.includes('..')||p.includes('\0')){r.statusCode=400;return r.end()}if(p==='/')p='/index.html';

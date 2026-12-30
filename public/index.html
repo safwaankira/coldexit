@@ -50,6 +50,8 @@ details{margin-top:12px;font-size:14px;color:#d3ecf3}summary{cursor:pointer;min-
 @media(max-height:480px) and (orientation:landscape){#more{display:block}.bar:not(.open) #tune,.bar:not(.open) #mapb,.bar:not(.open) #mute,.bar:not(.open) #menu{display:none}}
 #aim{left:50%;top:calc(14px + env(safe-area-inset-top));translate:-50% 0;text-align:center;font-size:17px}#aim svg{display:block;margin:0 auto}#aim.bank path{fill:#6af0a0}
 @media(max-width:700px){#aim{top:118px}#aim svg{width:46px;height:46px}#clock span{font-size:12px}}@media(max-height:480px) and (orientation:landscape){#aim{top:8px}#aim svg{width:42px;height:42px}#clock span{font-size:12px}}
+.close{position:relative;height:18px;border-radius:9px;background:#0a4058;margin:4px 0 6px;overflow:visible}.close i{position:absolute;left:0;top:0;bottom:0;border-radius:9px;background:var(--lamp,#ffc940);min-width:6px}.close b{position:absolute;top:-4px;bottom:-4px;width:4px;margin-left:-2px;border-radius:2px;background:#f3fbff}
+#panel p.cap{display:flex;justify-content:space-between;font-size:14px;margin:0 0 12px}#panel #again{margin-top:10px;background:#f3fbff}
 </style>
 </head><body>
 <canvas id="gl" aria-label="The Frozen Harbour. Drive or walk with the arrow keys or W A S D."></canvas>
@@ -63,7 +65,8 @@ details{margin-top:12px;font-size:14px;color:#d3ecf3}summary{cursor:pointer;min-
 <canvas id="map" width="1200" height="1200" hidden></canvas>
 <section id="panel" aria-live="polite"><img src="assets/lofi_wordmark.png" alt="Lofi the Yeti"><h1>Cold Exit</h1>
 <p>Haul SUI across the frozen lake. Too greedy, and the ice breaks.</p>
-<div class="two"><button id="go" disabled>Loading</button><button id="roam" hidden>Explore</button></div>
-<details><summary>How to play</summary><p>Grab the yellow bags and drop them in the glowing ring by the pier. A heavier sled cracks the ice faster. <span class="keys">W A S D or arrows to drive, Space throws a bag off, F gets on or off, M opens the map, R changes the radio.</span><span class="fingers">Drag anywhere to steer. The sled drives itself; pull down hard to reverse.</span></p><p>Each job carries a different coin. Its ice is as strong as what that coin really sold back for on Sui exchanges, measured on 29 December 2026. Play money only.</p><p>Fan-made for CLAY Hackathon III. This test version counts plays, speed and errors, with no names or accounts.</p></details></section>
+<div class="two"><button id="go">Loading</button><button id="roam" hidden>Explore</button></div>
+<details><summary>How to play</summary><p>Grab the yellow bags and drop them in the glowing ring at the end of the pier. A heavier sled cracks the ice faster. <span class="keys">W A S D or arrows to drive, Space throws a bag off, F gets on or off, M opens the map, R changes the radio.</span><span class="fingers">Drag anywhere to steer. The sled drives itself; pull down hard to reverse.</span></p><p>Each job carries a different coin. Its ice is as strong as what that coin really sold back for on Sui exchanges, measured on 29 December 2026. Play money only.</p><p>Fan-made for CLAY Hackathon III. This test version counts plays, speed and errors, with no names or accounts.</p></details></section>
+<script>document.getElementById('go').addEventListener('click',function(){if(!window.thinIce){window.__want=1;this.textContent='Starting'}})</script>
 <script type="module" src="game.js"></script>
 </body></html>
