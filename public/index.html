@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Cold Exit</title>
+<meta name="description" content="Ride with Lofi the Yeti. Haul SUI across a frozen harbour and get out before the ice breaks. Free, in your browser.">
+<meta name="theme-color" content="#062c3f">
+<link rel="icon" href="assets/icon.png">
+<link rel="apple-touch-icon" href="assets/icon.png">
+<meta property="og:title" content="Cold Exit"><meta property="og:description" content="Ride with Lofi. Get out before the ice breaks."><meta property="og:image" content="https://cold-exit.fly.dev/assets/cover.jpg"><meta name="twitter:card" content="summary_large_image">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gluten:wght@400;700;900&family=Nunito:wght@700;900&display=swap">
+<style>
+:root{color-scheme:dark;--deep:#062c3f;--snow:#f3fbff;--buoy:#ff4b2e;--lamp:#ffc940}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:var(--deep);color:var(--snow);font:700 16px/1.4 Nunito,system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:none}
+canvas{display:block;touch-action:none}#gl{position:fixed;inset:0;width:100%;height:100%}
+h1,h2,button,.big{font-family:Gluten,"Bowlby One",cursive;font-weight:900;margin:0}
+.hud{position:fixed;pointer-events:none;text-shadow:0 2px 0 #021a26,0 0 10px #021a26}
+.play{display:none!important}.on .play{display:block!important}.on .play.bar{display:flex!important}
+#stats{right:18px;top:12px;text-align:right}#stats .big{font-size:36px;line-height:1}#stats span{font-size:14px}#stats .big+span{display:block;margin-bottom:4px}
+#clock{left:18px;top:12px}#clock .big{font-size:36px;line-height:1}#clock span{font-size:14px;display:block}
+#ice{width:190px;height:16px;border:3px solid var(--snow);border-radius:9px;background:#021a26;overflow:hidden;margin-left:auto}#ice i{display:block;height:100%;background:var(--snow)}
+#radar{left:18px;bottom:18px;width:158px;height:158px}
+#msg{left:0;right:0;top:22%;text-align:center;font-size:clamp(38px,8vw,84px);line-height:1;transition:opacity .4s;opacity:0}
+#sub{left:12px;right:12px;top:calc(22% + clamp(44px,9vw,94px));text-align:center;font-size:18px;transition:opacity .4s;opacity:0}
+#talk{left:50%;translate:-50% 0;bottom:24px;width:min(440px,calc(100vw - 400px));text-align:center;font-size:18px;opacity:0;transition:opacity .4s}#talk b{color:var(--lamp);display:block;font-size:14px}
+#hint{left:0;right:0;bottom:150px;text-align:center;font-size:19px;opacity:0;transition:opacity .3s}
+#panel{position:fixed;left:clamp(0px,5vw,70px);bottom:clamp(0px,7vh,60px);width:min(430px,100%);padding:20px 22px 22px;background:rgba(6,44,63,.93);border-radius:22px}
+#panel h1{font-size:64px;line-height:.95}#panel h2{font-size:36px;line-height:1.05}#panel p{margin:8px 0 14px}
+#panel small{display:block;margin-top:12px;font-size:13px;line-height:1.45;color:#c5e3ec}
+button{min-height:48px;border:0;border-radius:14px;background:var(--lamp);color:var(--deep);font-size:18px;padding:4px 16px 0;cursor:pointer;touch-action:manipulation}
+#panel button{width:100%;min-height:54px;font-size:21px}#roam{background:var(--snow);margin-top:10px}button:disabled{opacity:.75}
+button:focus-visible{outline:4px solid var(--snow);outline-offset:3px}
+.bar{position:fixed;right:18px;bottom:18px;flex-wrap:wrap;gap:8px;justify-content:flex-end;width:250px}.bar button{font-size:15px;min-height:44px;background:var(--snow);padding:4px 12px 0}#toss{background:var(--buoy)!important}#hop{background:var(--lamp)!important}
+#map{position:fixed;inset:0;margin:auto;width:min(92vh,94vw);height:min(92vh,94vw);border:10px solid var(--snow);border-radius:20px;z-index:3;cursor:pointer}
+.row{display:flex;justify-content:space-between;padding:5px 0;border-bottom:2px solid #17536b}
+[hidden]{display:none!important}
+@media(max-width:700px){#panel{border-radius:22px 22px 0 0;bottom:0;left:0}#panel h1{font-size:50px}#radar{width:112px;height:112px;left:10px;bottom:10px}#stats{right:12px}#clock{left:12px}#stats .big,#clock .big{font-size:28px}#ice{width:130px}.bar{right:10px;bottom:10px;width:calc(100vw - 144px);gap:6px}.bar button{font-size:13px;padding:3px 9px 0}#talk{bottom:172px;width:calc(100vw - 30px);font-size:15px}#hint{bottom:240px}}
+.fingers{display:none}@media(pointer:coarse){.keys{display:none}.fingers{display:inline}}
+#stick{position:fixed;width:112px;height:112px;margin:-56px 0 0 -56px;border-radius:50%;border:3px solid rgba(243,251,255,.55);background:rgba(6,44,63,.25);pointer-events:none}#stick i{position:absolute;inset:30px;border-radius:50%;background:rgba(243,251,255,.8)}
+.rate{display:flex;gap:8px;margin-top:12px}#panel .rate button{flex:1;min-height:44px;font-size:16px;background:var(--snow)}
+#clock{left:calc(18px + env(safe-area-inset-left));top:calc(12px + env(safe-area-inset-top))}#stats{right:calc(18px + env(safe-area-inset-right));top:calc(12px + env(safe-area-inset-top))}
+.bar{right:calc(18px + env(safe-area-inset-right));bottom:calc(18px + env(safe-area-inset-bottom))}#radar{left:calc(18px + env(safe-area-inset-left));bottom:calc(18px + env(safe-area-inset-bottom))}
+@media(max-width:700px){#clock{left:12px}#stats{right:12px}.bar{right:10px;bottom:calc(10px + env(safe-area-inset-bottom))}#radar{left:10px;bottom:calc(10px + env(safe-area-inset-bottom))}#panel{padding-bottom:calc(22px + env(safe-area-inset-bottom))}}
+@media(max-height:480px) and (orientation:landscape){#panel{bottom:0;top:0;height:100%;overflow:auto;left:0;width:min(360px,48%);border-radius:0 22px 22px 0;padding:14px 18px 14px calc(18px + env(safe-area-inset-left))}#panel h1{font-size:40px}#panel h2{font-size:28px}#panel img{width:96px!important}#panel p{margin:4px 0 8px;font-size:14px}#panel button{min-height:46px;font-size:18px}#panel small{font-size:12px;margin-top:8px}#radar{width:104px;height:104px}#stats .big,#clock .big{font-size:26px}.bar{width:300px}.bar button{font-size:13px;padding:3px 9px 0}#talk{bottom:14px;font-size:14px;width:min(300px,calc(100vw - 460px))}#hint{bottom:90px}}
+</style>
+</head><body>
+<canvas id="gl" aria-label="The Frozen Harbour. Drive or walk with the arrow keys or W A S D."></canvas>
+<div class="hud play" id="clock"><div class="big" id="time">75</div><span id="job"></span><span id="bank"></span><span id="drop"></span></div>
+<div class="hud play" id="stats"><div class="big" id="load">0</div><span>SUI on the sled</span><div class="big" id="back">0</div><span>you'd get back</span><div id="ice"><i></i></div><span>Ice left</span></div>
+<canvas class="hud play" id="radar" width="300" height="300"></canvas>
+<div class="hud" id="fps" style="left:50%;top:8px;translate:-50% 0" hidden></div><div class="hud big" id="msg"></div><div class="hud" id="sub"></div><div class="hud" id="hint"></div><div class="hud" id="talk" aria-live="polite"></div>
+<div class="bar play"><button id="toss">Throw a bag off</button><button id="hop">Get off</button><button id="tune">Radio</button><button id="mapb">Map</button><button id="mute" aria-pressed="false">Sound on</button><button id="menu">Menu</button></div>
+<div id="stick" hidden><i></i></div>
+<canvas id="map" width="1200" height="1200" hidden></canvas>
+<section id="panel" aria-live="polite"><img src="assets/lofi_wordmark.png" alt="Lofi the Yeti" style="display:block;width:132px;margin:0 0 2px -4px"><h1>Cold Exit</h1>
+<p>GM Yetis. The Flurry left SUI all over the frozen harbour. Haul it to the bank, but a heavy sled cracks the ice.</p>
+<button id="go" disabled>Loading</button><button id="roam" hidden>Free roam</button>
+<small><span class="keys">W A S D or arrows to move. F gets on or off. Space throws a bag, or jumps on foot. R radio, M map.</span><span class="fingers">Drag anywhere to steer. The sled drives itself; pull down hard to reverse.</span> Play money; ice strength comes from real Sui prices on 29 December 2026. Fan-made for CLAY Hackathon III. This test version counts plays, speed and errors. No names or accounts.</small></section>
+<script type="module" src="game.js"></script>
+</body></html>

@@ -1,0 +1,60 @@
+"""npm run verify: plays Cold Exit the way a tester would, on four screen types, and saves proof/ .
+URL=https://... checks a live copy. BREAK=1 sabotages steering on purpose, so you can see the check fail."""
+import os,sys,json,time,subprocess,datetime
+from playwright.sync_api import sync_playwright
+URL=os.environ.get('URL');OUT='proof';os.makedirs(OUT,exist_ok=True);srv=None
+if not URL:
+    subprocess.run(['rm','-rf','/tmp/ce-data'])
+    srv=subprocess.Popen(['node','server.mjs'],env={**os.environ,'PORT':'8199','DATA_DIR':'/tmp/ce-data'});URL='http://127.0.0.1:8199/';time.sleep(1)
+rows=[]
+def ck(dev,name,ok,note=''): rows.append((dev,name,bool(ok),str(note)));print('PASS' if ok else 'FAIL',dev,'|',name,'|',note)
+DEV={'desktop':(1440,900,0),'phone':(390,844,1),'phone-sideways':(844,390,1),'tablet':(820,1180,1)}
+exe=os.environ.get('CHROME') or next((p for p in['/usr/bin/google-chrome','/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'] if os.path.exists(p)),None)
+with sync_playwright() as p:
+    b=p.chromium.launch(executable_path=exe,args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'] if sys.platform=='linux' else [])
+    for d,(w,h,t) in DEV.items():
+        if os.environ.get('ONLY') and d not in os.environ['ONLY'].split(','): continue
+        c=b.new_context(viewport={'width':w,'height':h},has_touch=bool(t),is_mobile=bool(t));g=c.new_page();errs=[];srv and g.add_init_script('window.__track=1')
+        g.on('pageerror',lambda e:errs.append(str(e)[:200]));g.on('response',lambda r:r.status>=400 and errs.append(f'{r.status} {r.url}'))
+        t0=time.time();g.goto(URL+'?keep=1' if not t else URL)
+        try: g.wait_for_function('window.thinIce',timeout=120000)
+        except Exception: ck(d,'loads',False,g.inner_text('#go'));continue
+        def press(q):
+            r=g.evaluate("q=>{const e=document.querySelector(q);if(!e)return null;const r=e.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2,h=document.elementFromPoint(x,y);return [x,y,!!h&&(h===e||e.contains(h))]}",q)
+            if not r or not r[2]: raise RuntimeError(q+' is missing or covered')
+            (g.touchscreen.tap if t else g.mouse.click)(r[0],r[1]);g.wait_for_timeout(60)
+        ck(d,'loads',True,f'{time.time()-t0:.1f}s (software graphics)');g.wait_for_timeout(1500);g.screenshot(path=f'{OUT}/{d}-1-start.png',timeout=120000)
+        fit=g.evaluate("()=>{const r=document.getElementById('go').getBoundingClientRect(),q=document.getElementById('roam').getBoundingClientRect();return r.top>=0&&q.bottom<=innerHeight&&r.left>=0&&r.right<=innerWidth}");ck(d,'both start buttons fully on screen',fit)
+        press('#go');g.evaluate('window.__hold=1')
+        if os.environ.get('BREAK'): g.evaluate("window.__hold=1;thinIce.step=()=>{}")
+        S=lambda k:g.evaluate(f'thinIce.S.{k}')
+        run=lambda n:g.evaluate(f'()=>{{for(let i=0;i<{n};i++)thinIce.step(1/60)}}')
+        ck(d,'one tap starts a job',S('mode')=='run',S('mode'))
+        a0,x0,z0=S('a'),S('x'),S('z')
+        if t:
+            cdp=c.new_cdp_session(g);tp=lambda ty,pts:cdp.send('Input.dispatchTouchEvent',{'type':ty,'touchPoints':pts});cx,cy=w*.35,h*.55
+            tp('touchStart',[{'x':cx,'y':cy,'id':1}]);tp('touchMove',[{'x':cx+45,'y':cy,'id':1}]);run(50)
+        else: g.keyboard.down('w');g.keyboard.down('d');run(50)
+        a1=S('a');dist=((S('x')-x0)**2+(S('z')-z0)**2)**.5;ck(d,'steering turns the sled and it moves',abs(a1-a0)>.15 and dist>3,f'turned {a1-a0:.2f} rad, went {dist:.1f} m')
+        if t:
+            r=g.evaluate("()=>{const r=document.getElementById('tune').getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]}")
+            tp('touchStart',[{'x':cx+45,'y':cy,'id':1},{'x':r[0],'y':r[1],'id':2}]);tp('touchMove',[{'x':cx+45,'y':cy,'id':1}]);a2=S('a');run(30);ck(d,'tapping a button keeps the steering held',abs(S('a')-a2)>.08,f'{S("a")-a2:.2f} rad');ck(d,'steering stick shows',g.is_visible('#stick'))
+        g.wait_for_timeout(2500);g.screenshot(path=f'{OUT}/{d}-2-ride.png',timeout=120000)
+        if t: tp('touchEnd',[])
+        else: g.keyboard.up('w');g.keyboard.up('d')
+        over=g.evaluate("""()=>{const v=[...document.querySelectorAll('.bar button,#radar,#clock,#stats')].map(e=>[e.id||e.textContent,e.getBoundingClientRect()]).filter(([,r])=>r.width);const bad=[];for(const[n,r]of v)if(r.left<-1||r.top<-1||r.right>innerWidth+1||r.bottom>innerHeight+1)bad.push(n+' off screen');for(let i=0;i<v.length;i++)for(let j=i+1;j<v.length;j++){const[a,p]=v[i],[b,q]=v[j];if(p.left<q.right-1&&q.left<p.right-1&&p.top<q.bottom-1&&q.top<p.bottom-1)bad.push(a+' overlaps '+b)}return bad}""");ck(d,'nothing overlaps or runs off screen',not over,over)
+        g.evaluate("()=>{const G=thinIce,S=G.S;S.x=G.BX;S.z=G.BZ;S.vx=S.vz=0;S.load=100;S.ice=1}");run(2);ck(d,'cargo can be banked',S('bank')>0,S('bank'))
+        g.evaluate("()=>{const S=thinIce.S;S.vx=S.vz=S.vf=0}");press('#hop');ck(d,'Lofi gets off',S('foot'));run(2);g.wait_for_timeout(1200);press('#hop');ck(d,'and back on',not S('foot'))
+        g.evaluate("thinIce.S.t=.01");run(3);g.wait_for_timeout(300);ck(d,'job ends with the next step offered','Next job' in g.inner_text('#panel'),g.inner_text('#go'));g.screenshot(path=f'{OUT}/{d}-3-end.png',timeout=120000)
+        rr=g.evaluate("()=>{const b=[...document.querySelectorAll('#panel button')].map(e=>e.getBoundingClientRect());return b.every(r=>r.top>=0&&r.bottom<=innerHeight)||document.getElementById('panel').scrollHeight>document.getElementById('panel').clientHeight}");ck(d,'end panel buttons reachable',rr)
+        press('[data-r="3"]');ck(d,'fun rating accepts a tap','Thanks' in g.inner_text('#panel'))
+        press('#go');ck(d,'next job starts',S('mode')=='run' and S('k')==1);ck(d,'no page errors',not errs,errs[:3]);c.close()
+    b.close()
+if srv and not os.environ.get('BREAK'):
+    ev=[json.loads(l) for l in open('/tmp/ce-data/events.jsonl')];kinds={e['ev'] for e in ev};ck('server','plays and ratings are recorded',{'open','ready','start','end','feedback'}<=kinds,sorted(kinds));ck('server','no names or addresses stored',all(set(e)<={'t','ev','sid','dev','v','ms','fps','job','bank','low','stars','msg'} for e in ev))
+if srv: srv.kill()
+bad=[r for r in rows if not r[2]]
+try: rev=subprocess.run(['git','rev-parse','--short','HEAD'],capture_output=True,text=True).stdout.strip()
+except Exception: rev=''
+open(f'{OUT}/summary.md','w').write(f'# Verify {datetime.datetime.now(datetime.timezone.utc):%Y-%m-%d %H:%M} UTC\n\nURL: {URL}  Commit: {rev}\n\n| Screen | Check | Result | Note |\n|---|---|---|---|\n'+'\n'.join(f"| {a} | {b} | {'pass' if c else 'FAIL'} | {n} |" for a,b,c,n in rows)+'\n')
+print(len(rows)-len(bad),'passed',len(bad),'failed');sys.exit(1 if bad else 0)

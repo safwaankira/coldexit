@@ -1,0 +1,7 @@
+Lofi the Yeti: name, wordmark and flag artwork belong to the Lofi team, used with the founder's permission for this CLAY Hackathon III entry.
+3D Lofi: modelled for this game from the official artwork. It is not an official Lofi model.
+Textures and props: Poly Haven (polyhaven.com), CC0 1.0.
+Engine: three.js r180, MIT.
+Fonts: Gluten and Nunito, SIL Open Font License.
+Code, other characters, vehicles, town and music: made for this game.
+Fan-made for CLAY Hackathon III, not an official Lofi product.
