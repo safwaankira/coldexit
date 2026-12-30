@@ -1,7 +1,7 @@
 // Static files plus one small endpoint that records anonymous test events. No dependencies.
 import{createServer}from'node:http';import{readFile,stat}from'node:fs/promises';import{appendFileSync,mkdirSync,statSync,writeFileSync}from'node:fs';import{gzipSync,brotliCompressSync,constants}from'node:zlib';import{extname,join,normalize}from'node:path';
 const ROOT=new URL('./public/',import.meta.url).pathname,DATA=process.env.DATA_DIR||'./data',PORT=+process.env.PORT||8080,MAX=5e6;
-const MIME={'.html':'text/html; charset=utf-8','.js':'text/javascript','.jpg':'image/jpeg','.png':'image/png','.glb':'model/gltf-binary','.txt':'text/plain; charset=utf-8','.svg':'image/svg+xml','.json':'application/json','.webmanifest':'application/manifest+json'};
+const MIME={'.html':'text/html; charset=utf-8','.js':'text/javascript','.jpg':'image/jpeg','.png':'image/png','.glb':'model/gltf-binary','.txt':'text/plain; charset=utf-8','.md':'text/plain; charset=utf-8','.move':'text/plain; charset=utf-8','.svg':'image/svg+xml','.json':'application/json','.webmanifest':'application/manifest+json'};
 mkdirSync(DATA,{recursive:true});const LOG=join(DATA,'events.jsonl'),cache=new Map(),OK=new Set(['open','ready','start','end','fps','error','unsupported','feedback']);
 // The chain part is optional: if it cannot load, the game still runs and scores simply stay on the device.
 let L=null;if(!process.env.NO_CHAIN)try{const{lake}=await import('./chain.mjs');L=lake(DATA);console.log('referee',L.address);const tick=()=>L.refresh().then(houses).catch(e=>console.log('chain',String(e.message).slice(0,160)));
@@ -11,7 +11,7 @@ async function houses(){const f=join(DATA,'houses.txt');let t='';try{t=(await re
 const json=(r,c,o)=>{r.statusCode=c;r.setHeader('Content-Type','application/json');r.setHeader('Cache-Control','no-store');r.end(JSON.stringify(o))};
 const body=async q=>{let b='';for await(const c of q){b+=c;if(b.length>900)throw Error('too big')}return JSON.parse(b)};
 let win=0,seen=0; // whole-server cap: 600 events a minute
-const file=async p=>{const f=join(ROOT,p),s=await stat(f);const k=f+s.mtimeMs;if(!cache.has(k)){const b=await readFile(f),t=/\.(js|html|txt|json|svg)$/.test(f);cache.set(k,{b,gz:t&&gzipSync(b),br:t&&brotliCompressSync(b,{params:{[constants.BROTLI_PARAM_QUALITY]:9}}),tag:'"'+Math.round(s.mtimeMs).toString(36)+s.size.toString(36)+'"'})}return cache.get(k)};
+const file=async p=>{const f=join(ROOT,p),s=await stat(f);const k=f+s.mtimeMs;if(!cache.has(k)){const b=await readFile(f),t=/\.(js|html|txt|json|svg|md|move)$/.test(f);cache.set(k,{b,gz:t&&gzipSync(b),br:t&&brotliCompressSync(b,{params:{[constants.BROTLI_PARAM_QUALITY]:9}}),tag:'"'+Math.round(s.mtimeMs).toString(36)+s.size.toString(36)+'"'})}return cache.get(k)};
 createServer(async(q,r)=>{try{const u=new URL(q.url,'http://x');
  r.setHeader('X-Content-Type-Options','nosniff');r.setHeader('Referrer-Policy','no-referrer');
  if(u.pathname==='/health')return r.end('ok');
