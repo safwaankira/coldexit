@@ -14,6 +14,12 @@ try:
         for i in range(3):
             t=time.time();r=g.evaluate('()=>eval('+repr(code).replace("\\'","'")+')') if False else g.evaluate('c=>(0,eval)("(()=>{"+c.replace(/\\(\\{ banked/,"return ({ banked")+"})()")',code);ck('the documented script plays a round',r['banked']>0,f'{r} in {time.time()-t:.1f} s, page ready in {l:.0f} s')
         ck('no page errors',not errs,errs);b.close()
+        b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox','--disable-gpu','--disable-3d-apis','--disable-software-rasterizer']);g=b.new_page();errs=[];g.on('pageerror',lambda e:errs.append(str(e)[:200]))
+        g.goto(U+'/');ck('this browser really has no WebGL',not g.evaluate("!!document.createElement('canvas').getContext('webgl2')"));errs.clear()
+        g.goto(U+'/?lite')
+        try: g.wait_for_function('window.thinIce',timeout=60000)
+        except Exception: pass
+        r=g.evaluate('c=>window.thinIce?(0,eval)("(()=>{"+c.replace(/\\(\\{ banked/,"return ({ banked")+"})()"):0',code);ck('the script plays a round with no WebGL (claim 11688)',r and r['banked']>0,r);ck('no page errors without WebGL',not errs,errs);b.close()
 finally:
     if srv: srv.kill()
 print('failed' if bad else 'all passed')

@@ -11,7 +11,9 @@ import{RoundedBoxGeometry}from'three/addons/geometries/RoundedBoxGeometry.js';
 const sid=Math.random().toString(36).slice(2,10),dev=(matchMedia('(pointer:coarse)').matches?'touch':'desk')+'-'+(Math.min(innerWidth,innerHeight)<600?'small':'large'),T0=performance.now();
 const track=(ev,o={})=>{if(/^(localhost|127\.)/.test(location.hostname)&&!window.__track)return;try{navigator.sendBeacon('/e',JSON.stringify({ev,sid,dev,v:'0.1',...o}))}catch{}};let errs=0;const fail=m=>{if(errs++<3)track('error',{msg:String(m).slice(0,300)})};
 addEventListener('error',e=>fail(e.message));addEventListener('unhandledrejection',e=>fail(e.reason?.message||e.reason));track('open');
-{const c=document.createElement('canvas');if(!c.getContext('webgl2')){document.getElementById('go').textContent='This browser can\u2019t show 3D graphics. Try Chrome or Safari.';track('unsupported');throw new Error('no webgl2')}}
+// Agents with ?lite never see a frame, so they can play without WebGL.
+const bare=!document.createElement('canvas').getContext('webgl2')&&new URLSearchParams(location.search).has('lite');
+{const c=document.createElement('canvas');if(!bare&&!c.getContext('webgl2')){document.getElementById('go').textContent='This browser can\u2019t show 3D graphics. Try Chrome or Safari.';track('unsupported');throw new Error('no webgl2')}}
 const $=i=>document.getElementById(i),{sin,cos,PI,abs,min,max,hypot,random:rand,atan2,floor,ceil,round,sign}=Math,TAU=PI*2,clamp=(v,a,b)=>max(a,min(b,v)),mix=(a,b,t)=>a+(b-a)*t,ss=(a,b,v)=>{v=clamp((v-a)/(b-a),0,1);return v*v*(3-2*v)},ang=a=>atan2(sin(a),cos(a));
 let sd=7;const R=()=>(sd=(sd*16807)%2147483647)/2147483647,pick=a=>a[floor(R()*a.length)];
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,touch=matchMedia('(pointer:coarse)').matches,Q=new URLSearchParams(location.search);
@@ -29,7 +31,7 @@ const JOBS=[
 const back=(k,v)=>{const c=JOBS[k].c;for(let i=1;i<c.length;i++)if(v<=c[i][0]){const[a,b]=c[i-1],[p,q]=c[i];return b+(q-b)*(v-a)/(p-a)}return c.at(-1)[1]};
 
 /* ---------- renderer ---------- */
-const ren=new T.WebGLRenderer({canvas:$('gl'),antialias:!touch,powerPreference:'high-performance'});
+const ren=bare?{shadowMap:{},capabilities:{getMaxAnisotropy:()=>1},setPixelRatio(){},setSize(){},getPixelRatio:()=>1,getSize:v=>v.set(innerWidth,innerHeight),getDrawingBufferSize:v=>v.set(innerWidth,innerHeight)}:new T.WebGLRenderer({canvas:$('gl'),antialias:!touch,powerPreference:'high-performance'});
 ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFSoftShadowMap;ren.toneMapping=T.ACESFilmicToneMapping;ren.toneMappingExposure=1.12;
 const sc=new T.Scene(),cam=new T.PerspectiveCamera(60,1,.2,900);sc.fog=new T.FogExp2('#5d8795',.0024);
 const rt=new T.WebGLRenderTarget(4,4,{type:T.HalfFloatType,samples:touch?0:4}),comp=new EffectComposer(ren,rt);comp.addPass(new RenderPass(sc,cam));
@@ -84,7 +86,7 @@ vec2 g=q.xz/(y+.14);float cl=fb(g*1.25+t*.008),c2=fb(g*1.25+t*.008+vec2(-.1,-.09
 float a=atan(q.x,q.z);float b=.38+.09*sin(a*3.+t*.05)+.05*sin(a*7.-t*.08);float v=smoothstep(b-.02,b,y)*(1.-smoothstep(b,b+.32,y))*(.45+.55*n(vec2(a*26.+t*.2,1.)))*smoothstep(-.3,.6,cos(a-.3));c+=vec3(.05,.62,.44)*v*.62*(1.-m1*.6);c+=vec3(.25,.1,.4)*v*smoothstep(b+.1,b+.3,y)*.5;
 vec2 sp=vec2(a*90.,q.y*130.);float s=step(.9955,h(floor(sp)))*smoothstep(.2,.6,y)*(1.-smoothstep(.1,.42,length(fract(sp)-.5)));c+=s*.8*(1.-m1);
 float m=dot(q,normalize(vec3(.5,.42,.75)));float disc=smoothstep(.9988,.9991,m);c+=vec3(1.,.95,.82)*(disc*(1.1+.5*fb(q.xy*160.))+pow(max(m,0.),180.)*.22);float su=max(dot(q,${sunS}),0.);c+=(vec3(1.,.47,.17)*pow(su,9.)*.42+vec3(1.,.62,.3)*pow(su,60.)*.5+vec3(1.,.88,.66)*smoothstep(.9990,.9994,su)*3.)*(1.-m1*.55);c=mix(c,vec3(.33,.45,.51),storm*.85);gl_FragColor=vec4(c,1.);}`}));sc.add(sky);
-{const s=new T.Scene();s.add(sky.clone());const p=new T.PMREMGenerator(ren);sc.environment=p.fromScene(s,.02,1,900).texture;sc.environmentIntensity=.88}
+if(!bare){const s=new T.Scene();s.add(sky.clone());const p=new T.PMREMGenerator(ren);sc.environment=p.fromScene(s,.02,1,900).texture;sc.environmentIntensity=.88}
 sc.add(new T.HemisphereLight('#a9d9ea','#33586b',.6));
 const sun=new T.DirectionalLight('#ffb877',3.5),SO=V3(-62,29,-50).multiplyScalar(1.15);sun.castShadow=true;sun.shadow.mapSize.setScalar(touch?1024:2048);Object.assign(sun.shadow.camera,{left:-60,right:60,top:60,bottom:-60,near:1,far:200});sun.shadow.bias=-.0005;sun.shadow.normalBias=.045;sun.shadow.radius=3;sc.add(sun,sun.target);
 
