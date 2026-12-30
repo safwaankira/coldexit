@@ -13,7 +13,7 @@ Ideas for the contract and for using Sui better are very welcome. Everything is 
 - Package on testnet: 0x29281f1d141e2277fbad30dbcd861ce3965fbd26c72490ba053b75536e651019
 - Shared Lake object: 0x01254e4f5b428d5fbf27de71732463b5425634b7d4917fbeaff192bd6282a0d8
 
-What it does today (version 5, 31 December, built from the first twelve claims):
+What it does today (version 5, 31 December, built from the first thirteen claims):
 - The browser sends the route it rode, four samples a second. `ride` checks the start, the speed, the pickups and every delivery, and works out the loads. `record_run` turns them into a score. The full route is in the `RunRecorded` event, so anyone can check a run.
 - A run is scored on the ice it was ridden on. New ice ends the season, clears the board and keeps the champion.
 - Deliveries of exactly 75 SUI light windows in the houses.

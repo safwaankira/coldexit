@@ -18,7 +18,7 @@ Contract: [chain/move/sources/lake.move](chain/move/sources/lake.move), 19 tests
 
 | On chain | How |
 |---|---|
-| Ice from real prices | The server asks Cetus routes what each load of SUI would sell back for and stores the curve in the contract. A new curve starts a new season and keeps the old champion. |
+| Ice from real prices | The server asks Cetus routes what each load of SUI would sell back for and stores the curve in the contract. A new curve starts a new season and keeps the old champion. The first season uses quotes from 29 December 2026. |
 | Scores the contract works out itself | It receives the route, not the score. `ride()` follows every point, checks speed, distance, time, pickups and deliveries, then prices each delivery on that coin's ice. |
 | A village of people who broke the game | One house per person whose report led to a fix, with a link to their claim. Deliver exactly 75 SUI in a round to light a window. |
 | Houses you can own | `give_deed()` sends a house to its finder's address. |
