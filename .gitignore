@@ -7,3 +7,4 @@ public/game.js.map
 *.tgz
 chain/node_modules
 chain/move/build
+*.whl
