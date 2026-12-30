@@ -10,13 +10,16 @@ There are two ways to help. Pick either one. Neither needs a long report.
 Ideas for the contract and for using Sui better are very welcome. Everything is open to read:
 - Contract source: https://coldexit.fly.dev/lake.move
 - Live state as JSON: https://coldexit.fly.dev/lake
-- Package on testnet: 0x707d32c699505cb53d1bd5b6bef52386f03393998a1e3e52c1f649fc3df75d5d
-- Shared Lake object: 0x94aa52db61a03c0fcb4d0a291e1b7ce00f99b995dddb0e9f4c0af1ccf56d4ea3
+- Package on testnet: 0x10e1ad68363ad37c9b6106cf71efab01149d397dbc02f4289167f76c749a6ab8
+- Shared Lake object: 0x289f9e3ff4cf0a720880680880a89364a28cbfb4861868f9bd893c849102348a
 
-What it does today: `record_run` works out a run's score from each load and a price curve, `set_curve` updates the ice from what each coin really sells back for, and `build_house` stores the houses.
+What it does today (version 2, 30 December, built from the first claims):
+- The browser sends the route it rode, four samples a second. `ride` checks the start, the speed, the pickups and every delivery, and works out the loads. `record_run` turns them into a score. The full route is in the `RunRecorded` event, so anyone can check a run.
+- A run is scored on the ice it was ridden on. New ice ends the season, clears the board and keeps the champion.
+- Deliveries of exactly 75 SUI light windows in the houses.
 
 What we already know is weak, so please go further than naming it:
-- Our server reports which loads were hauled. The contract checks and scores them, but a cheater could report loads they never hauled.
+- A cheater can still draw a believable route by hand. The contract doesn't know where the bags were.
 - One server key holds the RefereeCap.
 - Players have no onchain identity, only a made-up name.
 - A house is a line in a list. It isn't an object anyone owns.
@@ -45,7 +48,7 @@ while (S.mode === 'run' || S.mode === 'sink') {
 
 To see the game again for a screenshot, set `window.__still = 0` and wait a moment.
 To play it the normal way, open https://coldexit.fly.dev without `?lite`. Arrow keys drive, Space throws a bag off, F gets on or off.
-Useful state: `S.x S.z S.a` position and heading, `S.vf` speed, `S.ice` 1 to 0, `S.t` seconds left, `S.load` cargo, `S.bank` score.
+Useful state: `S.path` the route as sent to the contract, `S.x S.z S.a` position and heading, `S.vf` speed, `S.ice` 1 to 0, `S.t` seconds left, `S.load` cargo, `S.bank` score.
 Runs in `?lite` mode don't go on the leaderboard. That is normal and not a bug.
 
 ## What to put in your claim

@@ -9,7 +9,7 @@ let L=null;if(!process.env.NO_CHAIN)try{const{lake}=await import('./chain.mjs');
 // Houses are added by us, by writing "name|what they found|claim" lines into the data folder. There is no public way in.
 async function houses(){const f=join(DATA,'houses.txt');let t='';try{t=(await readFile(f,'utf8')).trim()}catch{return}if(!t)return;writeFileSync(f,'');for(const l of t.split('\n')){const[n,w,c]=l.split('|').map(x=>x.trim());try{console.log('house',n,await L.house(n,w,c))}catch(e){console.log('house failed',l,String(e.message).slice(0,160))}}}
 const json=(r,c,o)=>{r.statusCode=c;r.setHeader('Content-Type','application/json');r.setHeader('Cache-Control','no-store');r.end(JSON.stringify(o))};
-const body=async q=>{let b='';for await(const c of q){b+=c;if(b.length>900)throw Error('too big')}return JSON.parse(b)};
+const body=async q=>{let b='';for await(const c of q){b+=c;if(b.length>3600)throw Error('too big')}return JSON.parse(b)};
 let win=0,seen=0; // whole-server cap: 600 events a minute
 const file=async p=>{const f=join(ROOT,p),s=await stat(f);const k=f+s.mtimeMs;if(!cache.has(k)){const b=await readFile(f),t=/\.(js|html|txt|json|svg|md|move)$/.test(f);cache.set(k,{b,gz:t&&gzipSync(b),br:t&&brotliCompressSync(b,{params:{[constants.BROTLI_PARAM_QUALITY]:9}}),tag:'"'+Math.round(s.mtimeMs).toString(36)+s.size.toString(36)+'"'})}return cache.get(k)};
 createServer(async(q,r)=>{try{const u=new URL(q.url,'http://x');
@@ -23,7 +23,7 @@ createServer(async(q,r)=>{try{const u=new URL(q.url,'http://x');
   let n=0;try{n=statSync(LOG).size}catch{}if(n<MAX)appendFileSync(LOG,JSON.stringify(o)+'\n');r.statusCode=204;return r.end()}
  if(u.pathname==='/lake'){if(!L)return json(r,503,{error:'chain is resting'});try{return json(r,200,await L.read())}catch(e){return json(r,502,{error:'testnet did not answer'})}}
  if(u.pathname==='/run'||u.pathname==='/run/end'){if(q.method!=='POST')return json(r,405,{});if(!L)return json(r,503,{error:'chain is resting'});let b;try{b=await body(q)}catch{return json(r,400,{error:'bad request'})}
-  if(u.pathname==='/run'){const t=L.start(b?.job);return t?json(r,200,{ticket:t}):json(r,400,{error:'bad job'})}
+  if(u.pathname==='/run'){try{const t=await L.start(b?.job);return t?json(r,200,t):json(r,400,{error:'bad job'})}catch{return json(r,502,{error:'testnet did not answer'})}}
   try{return json(r,200,await L.finish(b||{}))}catch(e){return json(r,400,{error:String(e.message).slice(0,120)})}}
  if(q.method!=='GET'&&q.method!=='HEAD'){r.statusCode=405;return r.end()}
  let p=normalize(decodeURIComponent(u.pathname));if(p.includes('..')||p.includes('\0')){r.statusCode=400;return r.end()}if(p==='/')p='/index.html';

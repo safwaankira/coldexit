@@ -1,9 +1,9 @@
 {
  "network": "testnet",
- "package": "0x707d32c699505cb53d1bd5b6bef52386f03393998a1e3e52c1f649fc3df75d5d",
- "lake": "0x94aa52db61a03c0fcb4d0a291e1b7ce00f99b995dddb0e9f4c0af1ccf56d4ea3",
- "referee": "0xab30af1ea9ee4a7ea0bbf3293456ef650e110525bbef2a3fa00298a440b57d4e",
- "upgrade": "0xb1b454e22b28b684f50d55f3e4ed92ddd4774355f5df2e416c01e110e4af851e",
- "publishTx": "AFwW7UKYmA3CwTvAeL5ssv6daoXRauyd5nkJ2AudDbHi",
- "curvesTx": "6S4D7pqEhLY7jsHNsbZfLghwq927gD9n79NpXfun6iSJ"
+ "package": "0x10e1ad68363ad37c9b6106cf71efab01149d397dbc02f4289167f76c749a6ab8",
+ "lake": "0x289f9e3ff4cf0a720880680880a89364a28cbfb4861868f9bd893c849102348a",
+ "referee": "0x9993ebcbb95ab572e50fa618d7537667d9733e5d816849db1b19f0c82e574fdf",
+ "upgrade": "0x54785aafa96b232513097d4e08f5f5015cad7977705c301eb25e654c050336e1",
+ "publishTx": "5m6TcjjoPeYwm8n1XZRMwiJ8tTXA83xT34gpxGGFEsem",
+ "curvesTx": "8k7Uyj1sd4G2HcHkzZ9oyzwZ9NxXvdRG96gont2kPdBJ"
 }

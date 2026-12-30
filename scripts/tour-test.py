@@ -5,7 +5,7 @@ srv=subprocess.Popen(['node','server.mjs'],stdout=-3,env={**os.environ,'PORT':'8
 def ck(n,ok,x=''):
     global bad;print('PASS' if ok else 'FAIL',n,x);bad+=not ok
 C=[[0,0],[10,10],[25,24.9],[50,49.7],[100,99.2],[150,148.6],[200,197.8],[300,295.8],[400,393.3]]
-lake={'lake':'0x1','runs':2,'banked':1,'curves':[],'boards':[[{'name':'Fuzzy Yeti 7','banked':198,'trips':3}],[],[],[]],'houses':[{'name':n,'found':f,'claim':str(i)} for i,(n,f) in enumerate([('Sample One','Sled stuck on the pier'),('Sample Two','Bank ring too small'),('Sample Three','Menu hid the sled'),('Sample Four','Radio too loud'),('Sample Five','Map would not close'),('Sample Six','Slow turn on phones')])]}
+lake={'lake':'0x1','runs':2,'banked':1,'curves':[],'boards':[[{'name':'Fuzzy Yeti 7','banked':198,'trips':3}],[],[],[]],'houses':[{'name':n,'found':f,'claim':str(i),'windows':[i<3,i<2,i<1,i==0]} for i,(n,f) in enumerate([('Sample One','Sled stuck on the pier'),('Sample Two','Bank ring too small'),('Sample Three','Menu hid the sled'),('Sample Four','Radio too loud'),('Sample Five','Map would not close'),('Sample Six','Slow turn on phones')])]}
 phone=len(sys.argv)>1;vp={'width':390,'height':844} if phone else {'width':1280,'height':760};tag='p' if phone else 'd'
 try:
     with sync_playwright() as p:
