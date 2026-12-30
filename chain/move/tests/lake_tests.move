@@ -43,10 +43,12 @@ fun route(loads: vector<u64>): vector<u8> {
     loads.do!(|l| {
         let mut c = 0;
         // Out past the bank ring for the bags, 2 at a time, and back in to deliver.
-        while (c < l / 25) { c = if (c + 2 < l / 25) c + 2 else l / 25; put(&mut r, 4110, 3485, c) };
-        put(&mut r, 4100, 3380, l / 25 + 128);
+        while (c < l / 25) { c = if (c + 2 < l / 25) c + 2 else l / 25; put(&mut r, 4110, 3482, c) };
+        put(&mut r, 4100, 3400, l / 25 + 128);
     });
-    while (r.length() < 300 * 5) put(&mut r, 4100, 3380, 0);
+    // Then ride back and forth until the storm, so the distance is real.
+    let mut far = false;
+    while (r.length() < 300 * 5) { far = !far; put(&mut r, 4100, if (far) 3320 else 3390, 0) };
     r
 }
 
@@ -205,4 +207,22 @@ fun no_second_deed() {
     cap.give_deed(&mut lake, 0, @0xB, s.ctx());
     cap.give_deed(&mut lake, 0, @0xB, s.ctx());
     stop(s, cap, lake, clock)
+}
+
+/// The trick from claim 11682, moved to just outside the bank.
+#[test, expected_failure(abort_code = lake::ERoute)]
+fun no_hopping_at_the_edge() {
+    let mut r = vector[];
+    put(&mut r, 4126, 3500, 0);
+    let mut i = 0;
+    while (i < 15) { put(&mut r, 4096, 3482, 2); put(&mut r, 4096, 3482, 4); put(&mut r, 4096, 3466, 4 + 128); i = i + 1 };
+    while (r.length() < 300 * 5) put(&mut r, 4096, 3466, 0);
+    lake::ride(&r);
+}
+
+#[test, expected_failure(abort_code = lake::ERoute)]
+fun no_extra_time() {
+    let mut r = route(vector[50]);
+    while (r.length() < 330 * 5) put(&mut r, 4100, 3355, 0);
+    lake::ride(&r);
 }

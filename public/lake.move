@@ -5,7 +5,7 @@
 ///
 /// Ideas from poidh claims on base/1645: route replay (Frost Proof), scoring on the ice you rode (FREEDAY),
 /// a new season when the ice changes (Ice Season), windows (Wick),
-/// a cap on the haul (Geldagent), houses you can own (Swift Bot Labs).
+/// a cap on the haul (Geldagent), limits on speed, time and distance (Bank Camper), houses you can own (Swift Bot Labs).
 module cold_exit::lake;
 
 use std::string::String;
@@ -25,8 +25,8 @@ const BANK_R: u64 = 98;
 const START_X: u64 = 4126;
 const START_Z: u64 = 3500;
 const START_R: u64 = 30;
-/// Four samples a second. Nothing on the lake covers more than 12 metres in a quarter second.
-const MAX_STEP: u64 = 120;
+/// Four samples a second. The fastest of 900 bot runs covered 7.9 metres in one.
+const MAX_STEP: u64 = 90;
 const MIN_SAMPLES: u64 = 290;
 const MAX_SAMPLES: u64 = 400;
 /// The game adds a sample at every pickup, and the biggest bag is 50 SUI.
@@ -35,6 +35,10 @@ const MAX_PICKUP: u64 = 2;
 const PICK_R: u64 = 110;
 /// The most one run can deliver, in SUI. The best of 900 bot runs hauled 900.
 const MAX_HAUL: u64 = 1500;
+/// Timed samples in one 75 second storm, with a little room for respawns.
+const MAX_TICKS: u64 = 320;
+/// Tenths of a metre that must be ridden for every 25 SUI delivered.
+const RIDE_PER_BAG: u64 = 160;
 const WINDOW: u64 = 75;
 const NAME: u64 = 24;
 
@@ -172,6 +176,8 @@ public fun ride(route: &vector<u8>): vector<u64> {
     let mut loads = vector[];
     let (mut x, mut z, mut load) = (START_X, START_Z, 0u64);
     let mut haul = 0;
+    let mut ticks = 0;
+    let mut ridden = 0;
     let mut i = 0;
     while (i < len) {
         let nx = (route[i] as u64) * 256 + (route[i + 1] as u64);
@@ -184,6 +190,12 @@ public fun ride(route: &vector<u8>): vector<u64> {
         assert!(cargo <= load || (!delivery && cargo <= load + MAX_PICKUP && !near(nx, nz, BANK_X, BANK_Z, PICK_R)), ELoad);
         let at_start = near(nx, nz, START_X, START_Z, START_R);
         assert!(if (i == 0) at_start else near(nx, nz, x, z, MAX_STEP) || (at_start && cargo == 0), ERoute);
+        if (!at_start) {
+            let dx = if (nx > x) nx - x else x - nx;
+            let dz = if (nz > z) nz - z else z - nz;
+            ridden = ridden + if (dx > dz) dx else dz;
+        };
+        if (!delivery && cargo <= load) ticks = ticks + 1;
         if (delivery) {
             assert!(cargo > 0 && near(nx, nz, BANK_X, BANK_Z, BANK_R), ERoute);
             loads.push_back(cargo * 25);
@@ -195,6 +207,7 @@ public fun ride(route: &vector<u8>): vector<u64> {
         i = i + 5;
     };
     assert!(haul <= MAX_HAUL, ELoad);
+    assert!(ticks <= MAX_TICKS && ridden >= haul / 25 * RIDE_PER_BAG, ERoute);
     loads
 }
 

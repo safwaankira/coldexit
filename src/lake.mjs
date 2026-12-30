@@ -9,9 +9,10 @@ const A=['Frosty','Mystic','Sleepy','Brave','Fuzzy','Chilly','Lucky','Snowy','Gr
 // Names are picked from two short lists, so nobody can write anything else onto a public chain.
 export const NAME=/^([A-Z][a-z]+) ([A-Z][a-z]+) ([1-9]\d?)$/,okName=n=>{const m=NAME.exec(n||'');return!!m&&A.includes(m[1])&&B.includes(m[2])};
 // The same checks as the contract's `ride`, so a bad route is refused before it costs gas.
-export function ride(r){const n=r.length/5,near=(x,z,a,b,R)=>(x-a)**2+(z-b)**2<=R*R;if(n%1||n<290||n>400)throw Error('bad route: '+n+' samples');let x=4126,z=3500,load=0;const loads=[];
- for(let i=0;i<r.length;i+=5){const X=r[i]*256+r[i+1],Z=r[i+2]*256+r[i+3],d=r[i+4]>=128,c=r[i+4]%128,home=near(X,Z,4126,3500,30);if(c>16||c>load&&(d||c>load+2||near(X,Z,4096,3370,110)))throw Error('bad route: cargo');if(!(i?near(X,Z,x,z,120)||home&&!c:home))throw Error('bad route: jump');
-  if(d){if(!c||!near(X,Z,4096,3370,98))throw Error('bad route: delivery');loads.push(c*25);load=0}else load=c;x=X;z=Z}if(!loads.length)throw Error('nothing delivered');if(loads.reduce((a,b)=>a+b)>1500)throw Error('bad route: haul');return loads}
+export function ride(r){const n=r.length/5,near=(x,z,a,b,R)=>(x-a)**2+(z-b)**2<=R*R;if(n%1||n<290||n>400)throw Error('bad route: '+n+' samples');let x=4126,z=3500,load=0,ticks=0,far=0;const loads=[];
+ for(let i=0;i<r.length;i+=5){const X=r[i]*256+r[i+1],Z=r[i+2]*256+r[i+3],d=r[i+4]>=128,c=r[i+4]%128,home=near(X,Z,4126,3500,30);if(c>16||c>load&&(d||c>load+2||near(X,Z,4096,3370,110)))throw Error('bad route: cargo');if(!(i?near(X,Z,x,z,90)||home&&!c:home))throw Error('bad route: jump');
+  if(!home)far+=Math.max(Math.abs(X-x),Math.abs(Z-z));if(!d&&c<=load)ticks++;
+  if(d){if(!c||!near(X,Z,4096,3370,98))throw Error('bad route: delivery');loads.push(c*25);load=0}else load=c;x=X;z=Z}if(!loads.length)throw Error('nothing delivered');if(loads.reduce((a,b)=>a+b)>1500)throw Error('bad route: haul');if(ticks>320)throw Error('bad route: too long');if(far<loads.reduce((a,b)=>a+b)/25*160)throw Error('bad route: too little riding');return loads}
 export function lake(dir,{log=console.log,daily=1500}={}){
  const f=join(dir,'referee.key');if(!existsSync(f))writeFileSync(f,new Ed25519Keypair().getSecretKey(),{mode:0o600});
  const key=Ed25519Keypair.fromSecretKey(readFileSync(f,'utf8').trim()),me=key.toSuiAddress(),mac=createHmac('sha256',key.getSecretKey()).update('run ticket').digest();
