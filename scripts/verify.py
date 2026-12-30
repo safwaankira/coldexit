@@ -5,10 +5,11 @@ from playwright.sync_api import sync_playwright
 URL=os.environ.get('URL');OUT='proof';os.makedirs(OUT,exist_ok=True);srv=None
 if not URL:
     subprocess.run(['rm','-rf','/tmp/ce-data'])
-    srv=subprocess.Popen(['node','server.mjs'],env={**os.environ,'PORT':'8199','DATA_DIR':'/tmp/ce-data'});atexit.register(srv.kill);URL='http://127.0.0.1:8199/';time.sleep(1)
+    srv=subprocess.Popen(['node','server.mjs'],stdout=-3,stderr=-3,env={**os.environ,'PORT':'8199','DATA_DIR':'/tmp/ce-data'});atexit.register(srv.kill);URL='http://127.0.0.1:8199/';time.sleep(1)
 rows=[]
 def ck(dev,name,ok,note=''): rows.append((dev,name,bool(ok),str(note)));print('PASS' if ok else 'FAIL',dev,'|',name,'|',note)
 DEV={'desktop':(1440,900,0),'phone':(390,844,1),'phone-sideways':(844,390,1),'tablet':(820,1180,1)}
+soft=sys.platform=='linux'
 exe=os.environ.get('CHROME') or next((p for p in['/usr/bin/google-chrome','/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'] if os.path.exists(p)),None)
 with sync_playwright() as p:
     b=p.chromium.launch(executable_path=exe,args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'] if sys.platform=='linux' else [])
@@ -19,13 +20,17 @@ with sync_playwright() as p:
         t0=time.time();g.goto(URL+'?keep=1' if not t else URL)
         try: g.wait_for_function('window.thinIce',timeout=120000)
         except Exception: ck(d,'loads',False,g.inner_text('#go'));continue
+        def shot(f):
+            if soft: g.evaluate('window.__still=0');g.wait_for_timeout(9000)
+            g.screenshot(path=f,timeout=120000)
+            if soft: g.evaluate('window.__still=1')
         def press(q):
             r=g.evaluate("q=>{const e=document.querySelector(q);if(!e)return null;const r=e.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2,h=document.elementFromPoint(x,y);return [x,y,!!h&&(h===e||e.contains(h))]}",q)
             if not r or not r[2]: raise RuntimeError(q+' is missing or covered')
             (g.touchscreen.tap if t else g.mouse.click)(r[0],r[1]);g.wait_for_timeout(60)
-        ck(d,'loads',True,f'{time.time()-t0:.1f}s (software graphics)');g.wait_for_timeout(1500);g.screenshot(path=f'{OUT}/{d}-1-start.png',timeout=120000)
-        fit=g.evaluate("()=>{const r=document.getElementById('go').getBoundingClientRect(),q=document.getElementById('roam').getBoundingClientRect();return r.top>=0&&q.bottom<=innerHeight&&r.left>=0&&r.right<=innerWidth}");ck(d,'both start buttons fully on screen',fit)
-        press('#go');g.evaluate('window.__hold=1')
+        ck(d,'loads',True,f'{time.time()-t0:.1f}s (software graphics)');g.wait_for_timeout(1500);shot(f'{OUT}/{d}-1-start.png')
+        fit=g.evaluate("()=>{const r=document.getElementById('go').getBoundingClientRect(),q=document.getElementById('roam').getBoundingClientRect();return r.top>=0&&q.bottom<=innerHeight&&r.left>=0&&r.right<=innerWidth}");ck(d,'both start buttons fully on screen',fit);t and h>w and ck(d,'menu leaves most of the screen to Lofi',g.evaluate("document.getElementById('panel').getBoundingClientRect().top/innerHeight")>.55)
+        press('#go');g.evaluate('window.__hold=1');t and min(w,h)<700 and press('#more')
         if os.environ.get('BREAK'): g.evaluate("window.__hold=1;thinIce.step=()=>{}")
         S=lambda k:g.evaluate(f'thinIce.S.{k}')
         run=lambda n:g.evaluate(f'()=>{{for(let i=0;i<{n};i++)thinIce.step(1/60)}}')
@@ -39,13 +44,15 @@ with sync_playwright() as p:
         if t:
             r=g.evaluate("()=>{const r=document.getElementById('tune').getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]}")
             tp('touchStart',[{'x':cx+45,'y':cy,'id':1},{'x':r[0],'y':r[1],'id':2}]);tp('touchMove',[{'x':cx+45,'y':cy,'id':1}]);a2=S('a');run(30);ck(d,'tapping a button keeps the steering held',abs(S('a')-a2)>.08,f'{S("a")-a2:.2f} rad');ck(d,'steering stick shows',g.is_visible('#stick'))
-        g.wait_for_timeout(2500);g.screenshot(path=f'{OUT}/{d}-2-ride.png',timeout=120000)
+        g.wait_for_timeout(2500);shot(f'{OUT}/{d}-2-ride.png')
         if t: tp('touchEnd',[])
         else: g.keyboard.up('w');g.keyboard.up('d')
         over=g.evaluate("""()=>{const v=[...document.querySelectorAll('.bar button,#radar,#clock,#stats')].map(e=>[e.id||e.textContent,e.getBoundingClientRect()]).filter(([,r])=>r.width);const bad=[];for(const[n,r]of v)if(r.left<-1||r.top<-1||r.right>innerWidth+1||r.bottom>innerHeight+1)bad.push(n+' off screen');for(let i=0;i<v.length;i++)for(let j=i+1;j<v.length;j++){const[a,p]=v[i],[b,q]=v[j];if(p.left<q.right-1&&q.left<p.right-1&&p.top<q.bottom-1&&q.top<p.bottom-1)bad.push(a+' overlaps '+b)}return bad}""");ck(d,'nothing overlaps or runs off screen',not over,over)
+        ck(d,'an arrow points to the next bag','Bag' in (at:=g.evaluate("document.getElementById('aim').textContent.trim()")),at)
+        stuck=g.evaluate("()=>{const G=thinIce,S=G.S,b=G.solids.find(q=>q[2]===3.1);S.x=b[0]-5;S.z=b[1];S.a=Math.PI/2;S.vx=S.vz=0;for(let i=0;i<360;i++)G.step(1/60,{s:0,g:1});return Math.hypot(S.x-b[0],S.z-b[1])}");ck(d,'a sled jammed on a hut frees itself',stuck>7,f'{stuck:.1f} m away after 6 s')
         g.evaluate("()=>{const G=thinIce,S=G.S;S.x=G.BX;S.z=G.BZ;S.vx=S.vz=0;S.load=100;S.ice=1}");run(2);ck(d,'cargo can be banked',S('bank')>0,S('bank'))
         g.evaluate("()=>{const S=thinIce.S;S.vx=S.vz=S.vf=0}");press('#hop');ck(d,'Lofi gets off',S('foot'));run(2);g.wait_for_timeout(1200);press('#hop');ck(d,'and back on',not S('foot'))
-        g.evaluate("thinIce.S.t=.01");run(3);g.wait_for_timeout(300);ck(d,'job ends with the next step offered','Next job' in g.inner_text('#panel'),g.inner_text('#go'));g.screenshot(path=f'{OUT}/{d}-3-end.png',timeout=120000)
+        g.evaluate("thinIce.S.t=.01");run(3);g.keyboard.press('Space');ck(d,'Space at the bell does not skip the results',S('mode')=='shore');g.wait_for_timeout(700);ck(d,'job ends with the next step offered','Next job' in g.inner_text('#panel'),g.inner_text('#go'));shot(f'{OUT}/{d}-3-end.png')
         rr=g.evaluate("()=>{const b=[...document.querySelectorAll('#panel button')].map(e=>e.getBoundingClientRect());return b.every(r=>r.top>=0&&r.bottom<=innerHeight)||document.getElementById('panel').scrollHeight>document.getElementById('panel').clientHeight}");ck(d,'end panel buttons reachable',rr)
         press('[data-r="3"]');ck(d,'fun rating accepts a tap','Thanks' in g.inner_text('#panel'))
         press('#go');ck(d,'next job starts',S('mode')=='run' and S('k')==1);ck(d,'no page errors',not errs,errs[:3]);c.close()

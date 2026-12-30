@@ -42,19 +42,28 @@ button:focus-visible{outline:4px solid var(--snow);outline-offset:3px}
 .bar{right:calc(18px + env(safe-area-inset-right));bottom:calc(18px + env(safe-area-inset-bottom))}#radar{left:calc(18px + env(safe-area-inset-left));bottom:calc(18px + env(safe-area-inset-bottom))}
 @media(max-width:700px){#clock{left:12px}#stats{right:12px}.bar{right:10px;bottom:calc(10px + env(safe-area-inset-bottom))}#radar{left:10px;bottom:calc(10px + env(safe-area-inset-bottom))}#panel{padding-bottom:calc(22px + env(safe-area-inset-bottom))}}
 @media(max-height:480px) and (orientation:landscape){#panel{bottom:0;top:0;height:100%;overflow:auto;left:0;width:min(360px,48%);border-radius:0 22px 22px 0;padding:14px 18px 14px calc(18px + env(safe-area-inset-left))}#panel h1{font-size:40px}#panel h2{font-size:28px}#panel img{width:96px!important}#panel p{margin:4px 0 8px;font-size:14px}#panel button{min-height:46px;font-size:18px}#panel small{font-size:12px;margin-top:8px}#radar{width:104px;height:104px}#stats .big,#clock .big{font-size:26px}.bar{width:300px}.bar button{font-size:13px;padding:3px 9px 0}#talk{bottom:14px;font-size:14px;width:min(300px,calc(100vw - 460px))}#hint{bottom:90px}}
+#panel img{display:block;width:132px;margin:0 0 2px -4px}.two{display:flex;gap:10px}#panel .two button{flex:1;margin:0}#panel .two #go{flex:1.7}
+details{margin-top:12px;font-size:14px;color:#d3ecf3}summary{cursor:pointer;min-height:32px;padding-top:5px;font-size:15px}#panel details p{margin:6px 0}#more{display:none}
+#gl{background:#0a4058 url(assets/poster.jpg) center/cover}
+@media(max-width:700px){#panel{padding:14px 18px 10px}#panel h1{font-size:44px}#panel img{width:92px}#panel p{margin:5px 0 10px;font-size:15px}details{max-height:42vh;overflow:auto}
+#more{display:block}.bar:not(.open) #tune,.bar:not(.open) #mapb,.bar:not(.open) #mute,.bar:not(.open) #menu{display:none}}
+@media(max-height:480px) and (orientation:landscape){#more{display:block}.bar:not(.open) #tune,.bar:not(.open) #mapb,.bar:not(.open) #mute,.bar:not(.open) #menu{display:none}}
+#aim{left:50%;top:calc(14px + env(safe-area-inset-top));translate:-50% 0;text-align:center;font-size:17px}#aim svg{display:block;margin:0 auto}#aim.bank path{fill:#6af0a0}
+@media(max-width:700px){#aim{top:118px}#aim svg{width:46px;height:46px}#clock span{font-size:12px}}@media(max-height:480px) and (orientation:landscape){#aim{top:8px}#aim svg{width:42px;height:42px}#clock span{font-size:12px}}
 </style>
 </head><body>
 <canvas id="gl" aria-label="The Frozen Harbour. Drive or walk with the arrow keys or W A S D."></canvas>
-<div class="hud play" id="clock"><div class="big" id="time">75</div><span id="job"></span><span id="bank"></span><span id="drop"></span></div>
-<div class="hud play" id="stats"><div class="big" id="load">0</div><span>SUI on the sled</span><div class="big" id="back">0</div><span>you'd get back</span><div id="ice"><i></i></div><span>Ice left</span></div>
+<div class="hud play" id="clock"><div class="big" id="time">75</div><span id="tl">seconds to the storm</span><span id="job"></span><span id="bank"></span><span id="drop"></span></div>
+<div class="hud play" id="stats"><div class="big" id="load">0</div><span id="lcoin">SUI on the sled</span><div class="big" id="back">0</div><span>SUI if you sell now</span><div id="ice"><i></i></div><span>Ice left</span></div>
 <canvas class="hud play" id="radar" width="300" height="300"></canvas>
 <div class="hud" id="fps" style="left:50%;top:8px;translate:-50% 0" hidden></div><div class="hud big" id="msg"></div><div class="hud" id="sub"></div><div class="hud" id="hint"></div><div class="hud" id="talk" aria-live="polite"></div>
-<div class="bar play"><button id="toss">Throw a bag off</button><button id="hop">Get off</button><button id="tune">Radio</button><button id="mapb">Map</button><button id="mute" aria-pressed="false">Sound on</button><button id="menu">Menu</button></div>
+<div class="bar play"><button id="toss">Throw a bag off</button><button id="hop">Get off</button><button id="more" aria-expanded="false">More</button><button id="tune">Radio</button><button id="mapb">Map</button><button id="mute" aria-pressed="false">Sound on</button><button id="menu">Menu</button></div>
+<div class="hud play" id="aim" hidden><svg viewBox="0 0 48 48" width="54" height="54" aria-hidden="true"><path d="M24 3 42 40 24 31 6 40Z" fill="#ffc940" stroke="#062c3f" stroke-width="4" stroke-linejoin="round"/></svg><span></span></div>
 <div id="stick" hidden><i></i></div>
 <canvas id="map" width="1200" height="1200" hidden></canvas>
-<section id="panel" aria-live="polite"><img src="assets/lofi_wordmark.png" alt="Lofi the Yeti" style="display:block;width:132px;margin:0 0 2px -4px"><h1>Cold Exit</h1>
-<p>GM Yetis. The Flurry left SUI all over the frozen harbour. Haul it to the bank, but a heavy sled cracks the ice.</p>
-<button id="go" disabled>Loading</button><button id="roam" hidden>Free roam</button>
-<small><span class="keys">W A S D or arrows to move. F gets on or off. Space throws a bag, or jumps on foot. R radio, M map.</span><span class="fingers">Drag anywhere to steer. The sled drives itself; pull down hard to reverse.</span> Play money; ice strength comes from real Sui prices on 29 December 2026. Fan-made for CLAY Hackathon III. This test version counts plays, speed and errors. No names or accounts.</small></section>
+<section id="panel" aria-live="polite"><img src="assets/lofi_wordmark.png" alt="Lofi the Yeti"><h1>Cold Exit</h1>
+<p>Haul SUI across the frozen lake. Too greedy, and the ice breaks.</p>
+<div class="two"><button id="go" disabled>Loading</button><button id="roam" hidden>Explore</button></div>
+<details><summary>How to play</summary><p>Grab the yellow bags and drop them in the glowing ring by the pier. A heavier sled cracks the ice faster. <span class="keys">W A S D or arrows to drive, Space throws a bag off, F gets on or off, M opens the map, R changes the radio.</span><span class="fingers">Drag anywhere to steer. The sled drives itself; pull down hard to reverse.</span></p><p>Each job carries a different coin. Its ice is as strong as what that coin really sold back for on Sui exchanges, measured on 29 December 2026. Play money only.</p><p>Fan-made for CLAY Hackathon III. This test version counts plays, speed and errors, with no names or accounts.</p></details></section>
 <script type="module" src="game.js"></script>
 </body></html>
