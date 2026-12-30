@@ -5,3 +5,5 @@ public/game.js.map
 .DS_Store
 .env*
 *.tgz
+chain/node_modules
+chain/move/build

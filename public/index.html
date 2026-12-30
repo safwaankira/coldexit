@@ -52,6 +52,11 @@ details{margin-top:12px;font-size:14px;color:#d3ecf3}summary{cursor:pointer;min-
 @media(max-width:700px){#aim{top:118px}#aim svg{width:46px;height:46px}#clock span{font-size:12px}}@media(max-height:480px) and (orientation:landscape){#aim{top:8px}#aim svg{width:42px;height:42px}#clock span{font-size:12px}}
 .close{position:relative;height:18px;border-radius:9px;background:#0a4058;margin:4px 0 6px;overflow:visible}.close i{position:absolute;left:0;top:0;bottom:0;border-radius:9px;background:var(--lamp,#ffc940);min-width:6px}.close b{position:absolute;top:-4px;bottom:-4px;width:4px;margin-left:-2px;border-radius:2px;background:#f3fbff}
 #panel p.cap{display:flex;justify-content:space-between;font-size:14px;margin:0 0 12px}#panel #again{margin-top:10px;background:#f3fbff}
+#panel .link{background:none;color:var(--lamp,#ffc940);box-shadow:none;padding:6px 0;min-height:44px;width:auto;font-size:16px;text-align:left}
+.saved{font-size:14px!important}.saved a{color:#ffc940}.tabs{display:flex;gap:6px;margin:0 0 10px}#panel .tabs button{flex:1;font-size:13px;padding:0 4px;min-height:44px;background:#0a4058;color:#f3fbff}#panel .tabs button[aria-pressed=true]{background:#ffc940;color:#062c3f}
+.top .me::marker{color:#062c3f}.top{list-style-position:inside;margin:0 0 10px;padding:0;font-size:15px}.top li{padding:4px 8px;border-radius:6px}.top li::marker{color:#9fd0df}.top b{float:right}.top .me{background:#ffc940;color:#062c3f}
+.links{display:flex;gap:18px;flex-wrap:wrap}#cap{position:fixed;left:50%;translate:-50% 0;bottom:calc(20px + env(safe-area-inset-bottom));width:min(620px,calc(100vw - 24px));background:#0c3a50f2;border-radius:16px;padding:14px 16px;display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;z-index:6}#cap[hidden]{display:none}#cap p{margin:0;font-size:18px;line-height:1.35;color:#f3fbff}#cap button{min-height:44px;padding:0 14px;font-size:14px}#cap #capx{background:#f3fbff}
+.tour.on .bar,.tour #hint,.tour #talk,.tour #sub,.tour.on #radar{display:none!important}@media(max-width:560px){#cap{grid-template-columns:1fr 1fr}#cap p{grid-column:1/-1}}
 </style>
 </head><body>
 <canvas id="gl" aria-label="The Frozen Harbour. Drive or walk with the arrow keys or W A S D."></canvas>
@@ -63,10 +68,11 @@ details{margin-top:12px;font-size:14px;color:#d3ecf3}summary{cursor:pointer;min-
 <div class="hud play" id="aim" hidden><svg viewBox="0 0 48 48" width="54" height="54" aria-hidden="true"><path d="M24 3 42 40 24 31 6 40Z" fill="#ffc940" stroke="#062c3f" stroke-width="4" stroke-linejoin="round"/></svg><span></span></div>
 <div id="stick" hidden><i></i></div>
 <canvas id="map" width="1200" height="1200" hidden></canvas>
+<div id="cap" hidden aria-live="polite"><p id="capt"></p><button id="capn">Next</button><button id="capx">End tour</button></div>
 <section id="panel" aria-live="polite"><img src="assets/lofi_wordmark.png" alt="Lofi the Yeti"><h1>Cold Exit</h1>
 <p>Haul SUI across the frozen lake. Too greedy, and the ice breaks.</p>
 <div class="two"><button id="go">Loading</button><button id="roam" hidden>Explore</button></div>
-<details><summary>How to play</summary><p>Grab the yellow bags and drop them in the glowing ring at the end of the pier. A heavier sled cracks the ice faster. <span class="keys">W A S D or arrows to drive, Space throws a bag off, F gets on or off, M opens the map, R changes the radio.</span><span class="fingers">Drag anywhere to steer. The sled drives itself; pull down hard to reverse.</span></p><p>Each job carries a different coin. Its ice is as strong as what that coin really sold back for on Sui exchanges, measured on 29 December 2026. Play money only.</p><p>Fan-made for CLAY Hackathon III. This test version counts plays, speed and errors, with no names or accounts.</p></details></section>
+<div class="links"><button id="tour" class="link">Watch a 45-second tour</button><button id="tops" class="link">Top yetis</button></div><details><summary>How to play</summary><p>Grab the yellow bags and drop them in the glowing ring at the end of the pier. A heavier sled cracks the ice faster. <span class="keys">W A S D or arrows to drive, Space throws a bag off, F gets on or off, M opens the map, R changes the radio.</span><span class="fingers">Drag anywhere to steer. The sled drives itself; pull down hard to reverse.</span></p><p>Each job carries a different coin. Its ice is as strong as what that coin really sold back for on Sui exchanges, measured again every few hours and kept in our contract on Sui testnet. Play money only.</p><p>Fan-made for CLAY Hackathon III. This test version counts plays, speed and errors, with no names or accounts.</p></details></section>
 <script>document.getElementById('go').addEventListener('click',function(){if(!window.thinIce){window.__want=1;this.textContent='Starting'}})</script>
 <script type="module" src="game.js"></script>
 </body></html>

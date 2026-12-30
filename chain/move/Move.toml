@@ -1,0 +1,7 @@
+[package]
+name = "cold_exit"
+edition = "2024"
+license = "MIT"
+
+[addresses]
+cold_exit = "0x0"

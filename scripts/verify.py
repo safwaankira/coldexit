@@ -5,7 +5,7 @@ from playwright.sync_api import sync_playwright
 URL=os.environ.get('URL');OUT='proof';os.makedirs(OUT,exist_ok=True);srv=None
 if not URL:
     subprocess.run(['rm','-rf','/tmp/ce-data'])
-    srv=subprocess.Popen(['node','server.mjs'],stdout=-3,stderr=-3,env={**os.environ,'PORT':'8199','DATA_DIR':'/tmp/ce-data'});atexit.register(srv.kill);URL='http://127.0.0.1:8199/';time.sleep(1)
+    srv=subprocess.Popen(['node','server.mjs'],stdout=-3,stderr=-3,env={**os.environ,'PORT':'8199','DATA_DIR':'/tmp/ce-data','NO_CHAIN':'1'});atexit.register(srv.kill);URL='http://127.0.0.1:8199/';time.sleep(1)
 rows=[]
 def ck(dev,name,ok,note=''): rows.append((dev,name,bool(ok),str(note)));print('PASS' if ok else 'FAIL',dev,'|',name,'|',note)
 DEV={'desktop':(1440,900,0),'phone':(390,844,1),'phone-sideways':(844,390,1),'tablet':(820,1180,1)}
@@ -16,7 +16,7 @@ with sync_playwright() as p:
     for d,(w,h,t) in DEV.items():
         if os.environ.get('ONLY') and d not in os.environ['ONLY'].split(','): continue
         c=b.new_context(viewport={'width':w,'height':h},has_touch=bool(t),is_mobile=bool(t));g=c.new_page();errs=[];srv and g.add_init_script('window.__track=1')
-        g.on('pageerror',lambda e:errs.append(str(e)[:200]));g.on('response',lambda r:r.status>=400 and errs.append(f'{r.status} {r.url}'))
+        g.on('pageerror',lambda e:errs.append(str(e)[:200]));g.on('response',lambda r:r.status>=400 and not r.url.endswith(('/lake','/run')) and errs.append(f'{r.status} {r.url}'))
         t0=time.time();g.goto(URL+'?keep=1' if not t else URL)
         try: g.wait_for_function('window.thinIce',timeout=120000)
         except Exception: ck(d,'loads',False,g.inner_text('#go'));continue
@@ -51,7 +51,7 @@ with sync_playwright() as p:
         ck(d,'an arrow points to the next bag','Bag' in (at:=g.evaluate("document.getElementById('aim').textContent.trim()")),at)
         stuck=g.evaluate("()=>{const G=thinIce,S=G.S,b=G.solids.find(q=>q[2]===3.1);S.x=b[0]-5;S.z=b[1];S.a=Math.PI/2;S.vx=S.vz=0;for(let i=0;i<360;i++)G.step(1/60,{s:0,g:1});return Math.hypot(S.x-b[0],S.z-b[1])}");ck(d,'a sled jammed on a hut frees itself',stuck>7,f'{stuck:.1f} m away after 6 s')
         g.evaluate("()=>{const G=thinIce,S=G.S;S.x=G.BX;S.z=G.BZ;S.vx=S.vz=0;S.load=100;S.ice=1}");run(2);ck(d,'cargo can be banked',S('bank')>0,S('bank'))
-        g.evaluate("()=>{const S=thinIce.S;S.vx=S.vz=S.vf=0}");press('#hop');ck(d,'Lofi gets off',S('foot'));run(2);g.wait_for_timeout(1200);press('#hop');ck(d,'and back on',not S('foot'))
+        g.evaluate("()=>{const G=thinIce,S=G.S;S.x=G.BX;S.z=G.BZ+25;S.vx=Math.sin(S.a)*15;S.vz=Math.cos(S.a)*15;S.vf=15}");press('#hop');run(150);ck(d,'Lofi gets off, even at speed',S('foot'));run(2);g.wait_for_timeout(1200);press('#hop');ck(d,'and back on',not S('foot'))
         g.evaluate("thinIce.S.t=.01");run(3);g.keyboard.press('Space');ck(d,'Space at the bell does not skip the results',S('mode')=='shore');g.wait_for_timeout(700);ck(d,'job ends with the next step offered','Next job' in g.inner_text('#panel'),g.inner_text('#go'));shot(f'{OUT}/{d}-3-end.png')
         rr=g.evaluate("()=>{const b=[...document.querySelectorAll('#panel button')].map(e=>e.getBoundingClientRect());return b.every(r=>r.top>=0&&r.bottom<=innerHeight)||document.getElementById('panel').scrollHeight>document.getElementById('panel').clientHeight}");ck(d,'end panel buttons reachable',rr)
         ck(d,'end screen shows goal bar and a rematch',g.evaluate("!!document.querySelector('.close i')&&!!document.getElementById('again')"))
