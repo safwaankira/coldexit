@@ -1,11 +1,11 @@
 """npm run verify: plays Cold Exit the way a tester would, on four screen types, and saves proof/ .
 URL=https://... checks a live copy. BREAK=1 sabotages steering on purpose, so you can see the check fail."""
-import os,sys,json,time,subprocess,datetime
+import atexit,os,sys,json,time,subprocess,datetime
 from playwright.sync_api import sync_playwright
 URL=os.environ.get('URL');OUT='proof';os.makedirs(OUT,exist_ok=True);srv=None
 if not URL:
     subprocess.run(['rm','-rf','/tmp/ce-data'])
-    srv=subprocess.Popen(['node','server.mjs'],env={**os.environ,'PORT':'8199','DATA_DIR':'/tmp/ce-data'});URL='http://127.0.0.1:8199/';time.sleep(1)
+    srv=subprocess.Popen(['node','server.mjs'],env={**os.environ,'PORT':'8199','DATA_DIR':'/tmp/ce-data'});atexit.register(srv.kill);URL='http://127.0.0.1:8199/';time.sleep(1)
 rows=[]
 def ck(dev,name,ok,note=''): rows.append((dev,name,bool(ok),str(note)));print('PASS' if ok else 'FAIL',dev,'|',name,'|',note)
 DEV={'desktop':(1440,900,0),'phone':(390,844,1),'phone-sideways':(844,390,1),'tablet':(820,1180,1)}
@@ -52,7 +52,7 @@ with sync_playwright() as p:
     b.close()
 if srv and not os.environ.get('BREAK'):
     ev=[json.loads(l) for l in open('/tmp/ce-data/events.jsonl')];kinds={e['ev'] for e in ev};ck('server','plays and ratings are recorded',{'open','ready','start','end','feedback'}<=kinds,sorted(kinds));ck('server','no names or addresses stored',all(set(e)<={'t','ev','sid','dev','v','ms','fps','job','bank','low','stars','msg'} for e in ev))
-if srv: srv.kill()
+if srv: srv.kill(); srv.wait()
 bad=[r for r in rows if not r[2]]
 try: rev=subprocess.run(['git','rev-parse','--short','HEAD'],capture_output=True,text=True).stdout.strip()
 except Exception: rev=''
