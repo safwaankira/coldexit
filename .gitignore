@@ -8,3 +8,6 @@ public/game.js.map
 chain/node_modules
 chain/move/build
 *.whl
+SPEC.md
+RUBRIC.md
+DESIGN.md
