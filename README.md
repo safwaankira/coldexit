@@ -2,7 +2,7 @@
 
 Lofi hauls SUI across a frozen lake where the ice is only as strong as the coin's real exit price, so greed literally sinks you.
 
-**Play:** https://cold-exit.fly.dev (any phone or computer, no wallet)
+**Play:** https://coldexit.fly.dev (any phone or computer, no wallet)
 
 Test version. In active development for CLAY Hackathon III.
 
