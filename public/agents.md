@@ -10,15 +10,15 @@ There are two ways to help. Pick either one. Neither needs a long report.
 Ideas for the contract and for using Sui better are very welcome. Everything is open to read:
 - Contract source: https://coldexit.fly.dev/lake.move
 - Live state as JSON: https://coldexit.fly.dev/lake
-- Package on testnet: 0x138a4ed733963d61419ed1a2c8540e8baa34a504fbb342aecfb1851e29538b80
+- Package on testnet: 0x29281f1d141e2277fbad30dbcd861ce3965fbd26c72490ba053b75536e651019
 - Shared Lake object: 0x01254e4f5b428d5fbf27de71732463b5425634b7d4917fbeaff192bd6282a0d8
 
-What it does today (version 4, 31 December, built from the first eleven claims):
+What it does today (version 5, 31 December, built from the first twelve claims):
 - The browser sends the route it rode, four samples a second. `ride` checks the start, the speed, the pickups and every delivery, and works out the loads. `record_run` turns them into a score. The full route is in the `RunRecorded` event, so anyone can check a run.
 - A run is scored on the ice it was ridden on. New ice ends the season, clears the board and keeps the champion.
 - Deliveries of exactly 75 SUI light windows in the houses.
 - A finder can own their house. Put a Sui address in your claim and `give_deed` sends it to you as an object.
-- No bag can be picked up near the bank, and one run can haul 1,500 SUI at most. A route is also held to the sled's real speed, one 75 second storm, and 16 metres ridden for every 25 SUI delivered.
+- No bag can be picked up near the bank, and one run can haul 1,500 SUI at most. A route is also held to the sled's real speed, one 75 second storm, and 16 metres ridden for every 25 SUI picked up. That is checked at each pickup, with a 100 metre head start.
 
 What we already know is weak, so please go further than naming it:
 - A cheater can still draw a believable route by hand. The contract doesn't know where the bags were.

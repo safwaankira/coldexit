@@ -1,6 +1,6 @@
 {
  "network": "testnet",
- "package": "0x138a4ed733963d61419ed1a2c8540e8baa34a504fbb342aecfb1851e29538b80",
+ "package": "0x29281f1d141e2277fbad30dbcd861ce3965fbd26c72490ba053b75536e651019",
  "lake": "0x01254e4f5b428d5fbf27de71732463b5425634b7d4917fbeaff192bd6282a0d8",
  "referee": "0x0d0c53977d093406751ff1e7e10e8fc3760610063de56fc170336bb9a34a622e",
  "upgrade": "0x209e09510fc73e9d7be75a771ebc31631348cba117e05cb08c596f8d4e90bf52",
@@ -8,5 +8,5 @@
  "publishTx": "2gnn6AHazdA6L2BGRwL3LQ1BCYKoFACdrEbAm7QJNd7s",
  "curvesTx": "wjzSUvWiX7fLcMZ8TXXXrohmT6d8ciZRogMeN2zuSU5",
  "first": "0xb070ba8a68782cfc951e048acd1a2b62c7fee44d4f0e9efcb8a3e901e2b7d131",
- "upgradeTx": "4jk7hGdk99YdRiisk3puxnzKuYLKebotf8b57KpeaZzF"
+ "upgradeTx": "2uEHoizK6SqFT6f7oYhVcZCjpNekqPXeF3f2SsKskgH2"
 }
